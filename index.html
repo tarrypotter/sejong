@@ -48,7 +48,7 @@
   --on-pine:#F7F4EB;
   --blush:#F6DCD4;
   --coral:#C4553C;
-  --glass:rgba(250,248,242,.74);
+  --glass:rgba(250,248,242,.84);
   --glass-line:rgba(255,255,255,.65);
   --seg:rgba(18,27,22,.06);
   --seg-on:#FFFFFF;
@@ -77,7 +77,7 @@
   --on-pine:#08170F;
   --blush:#3A231E;
   --coral:#F09A83;
-  --glass:rgba(14,22,18,.68);
+  --glass:rgba(14,22,18,.80);
   --glass-line:rgba(255,255,255,.07);
   --seg:rgba(255,255,255,.06);
   --seg-on:#22302A;
@@ -186,12 +186,14 @@ button{cursor:pointer}
   font:italic 800 clamp(104px,27vw,220px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.04em;
   color:rgba(255,255,255,.07);pointer-events:none;white-space:nowrap;
 }
-.feature::after{ /* 천천히 지나가는 빛 */
-  content:"";position:absolute;inset:-60%;z-index:-1;pointer-events:none;
-  background:conic-gradient(from 0deg at 50% 50%,transparent 0 72%,rgba(255,255,255,.08) 82%,transparent 92%);
-  animation:sweep 16s linear infinite;
+.feature::after{ /* 천천히 떠다니는 빛 */
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:70%;aspect-ratio:1;left:-10%;top:-40%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(143,210,175,.20),transparent);
+  filter:blur(10px);
+  animation:drift 18s ease-in-out infinite alternate;
 }
-@keyframes sweep{to{transform:rotate(1turn)}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(45%,30%) scale(1.15)}100%{transform:translate(90%,10%) scale(.95)}}
 .feature .chip{
   display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:999px;
   background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);
@@ -317,7 +319,13 @@ main{margin:16px 0 0}
 .cards{display:grid;gap:12px}
 @media (min-width:680px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1080px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
-@media (min-width:680px){.cards .card.wide{grid-column:1 / -1}}
+@media (min-width:680px){
+  .cards .card.wide{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:28px;align-items:start}
+  .card.wide .card-head{grid-column:1;grid-row:1}
+  .card.wide .desc{grid-column:2;grid-row:1;margin:4px 0 0}
+  .card.wide .tags{grid-column:2;grid-row:2;margin-top:10px}
+  .card.wide .open-hint{grid-column:1 / -1;grid-row:3}
+}
 .card{
   --h:158;--mx:50%;--my:0%;
   position:relative;isolation:isolate;
@@ -404,9 +412,9 @@ main{margin:16px 0 0}
 @media (min-width:760px){
   .install{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 132px;column-gap:28px;padding:26px 28px;align-items:center}
   .install .phone{display:block;grid-column:3;grid-row:1 / span 2;justify-self:end}
-  .install .head{grid-column:1}
-  .steps{grid-column:2;grid-row:1 / span 2;margin:0!important}
-  .install-foot{grid-column:1}
+  .install .head{grid-column:1;grid-row:1;align-self:end}
+  .steps{grid-column:2;grid-row:1 / span 2;margin:0!important;align-self:center}
+  .install-foot{grid-column:1;grid-row:2;align-self:start}
 }
 .install h2{margin:0;font-size:17px;font-weight:780;letter-spacing:-.025em}
 .install .sub{margin:6px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
