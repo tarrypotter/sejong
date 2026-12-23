@@ -7,7 +7,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>세종월드교회 앱 모음</title>
-<meta name="description" content="세종월드교회에서 쓰는 앱 일곱 개를 한곳에 모았습니다. 설교·큐티 노트, 카페 주문, 실 예약, 말씀 암송, 3층 3D 공간 체험.">
+<meta name="description" content="세종월드교회에서 쓰는 앱 여덟 개를 한곳에 모았습니다. 교회 홈페이지, 설교·큐티 노트, 카페 주문, 실 예약, 말씀 암송, 3층 3D 공간 체험.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4F1E9" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -386,9 +386,10 @@ footer b{color:var(--ink-2);font-weight:650}
       </button>
     </div>
 
-    <p class="lead">설교와 큐티, 카페 주문, 실 예약, 말씀 암송, 3층 공간 둘러보기까지. 필요한 앱을 눌러 바로 열립니다.</p>
+    <p class="lead">교회 홈페이지와 설교·큐티, 카페 주문, 실 예약, 말씀 암송, 3층 공간 둘러보기까지. 필요한 앱을 눌러 바로 열립니다.</p>
     <div class="meta">
-      <span>앱 <b>7</b>개</span><i></i>
+      <span>앱 <b>8</b>개</span><i></i>
+      <span>교회 <b>1</b></span><i></i>
       <span>말씀·큐티 <b>4</b></span><i></i>
       <span>생활·공간 <b>3</b></span>
     </div>
@@ -397,7 +398,8 @@ footer b{color:var(--ink-2);font-weight:650}
   <nav class="filters" id="filters" aria-label="앱 분류">
     <div class="pills" id="pills" role="group" aria-label="앱 분류 고르기">
       <span class="ind" id="ind" aria-hidden="true"></span>
-      <button class="pill" type="button" data-cat="all" aria-pressed="true">전체 <span class="n">7</span></button>
+      <button class="pill" type="button" data-cat="all" aria-pressed="true">전체 <span class="n">8</span></button>
+      <button class="pill" type="button" data-cat="church" aria-pressed="false">교회 <span class="n">1</span></button>
       <button class="pill" type="button" data-cat="word" aria-pressed="false">말씀·큐티 <span class="n">4</span></button>
       <button class="pill" type="button" data-cat="life" aria-pressed="false">생활·공간 <span class="n">3</span></button>
     </div>
@@ -405,6 +407,20 @@ footer b{color:var(--ink-2);font-weight:650}
   </nav>
 
   <main id="apps">
+    <section class="group" data-cat="church" aria-labelledby="g-church">
+      <h2 class="grp" id="g-church">교회 안내</h2>
+      <div class="cards">
+
+        <a class="card" style="--h:150" href="https://tarrypotter.github.io/sejongworld/#/home" target="_blank" rel="noopener">
+          <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M10.2 4.8h3.6"/><path d="M5 20.4V11.6L12 7l7 4.6v8.8"/><path d="M3.6 20.4h16.8"/><path d="M10 20.4v-4.2a2 2 0 0 1 4 0v4.2"/></svg></span>
+            <div class="card-top"><h3>세종월드교회 홈페이지</h3><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
+            <p class="desc">이번 주 예배 시간과 최근 설교, 주보, 부서 안내, 세 성전 오시는 길을 한곳에서 봅니다.</p>
+            <ul class="tags"><li>예배 시간</li><li>최근 설교</li><li>오시는 길</li></ul>
+        </a>
+
+      </div>
+    </section>
+
     <section class="group" data-cat="word" aria-labelledby="g-word">
       <h2 class="grp" id="g-word">말씀과 큐티</h2>
       <div class="cards">
@@ -553,7 +569,7 @@ footer b{color:var(--ink-2);font-weight:650}
       if (h) h.hidden = cat !== 'all';
     });
     moveInd();
-    if (announce) live.textContent = cat === 'all' ? '앱 7개를 모두 보여 줍니다.' : (cat === 'word' ? '말씀·큐티 앱 4개를 보여 줍니다.' : '생활·공간 앱 3개를 보여 줍니다.');
+    if (announce) live.textContent = cat === 'all' ? '앱 8개를 모두 보여 줍니다.' : cat === 'church' ? '교회 홈페이지를 보여 줍니다.' : (cat === 'word' ? '말씀·큐티 앱 4개를 보여 줍니다.' : '생활·공간 앱 3개를 보여 줍니다.');
   }
   btns.forEach(function(b){
     b.addEventListener('click', function(){
