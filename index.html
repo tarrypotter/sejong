@@ -24,6 +24,12 @@
 <meta property="og:title" content="세종월드교회 앱 모음">
 <meta property="og:description" content="교회 홈페이지와 설교·큐티 노트, 카페 주문, 실 예약, 말씀 암송, 3층 3D 공간 체험까지 한곳에.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://tarrypotter.github.io/sejong/">
+<meta property="og:image" content="https://tarrypotter.github.io/sejong/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
@@ -495,6 +501,24 @@ footer a{text-decoration:underline;text-underline-offset:3px;text-decoration-col
 .sh-acts .btn2{justify-content:center;height:48px}
 .sh-acts .btn2 svg{width:16px;height:16px}
 
+/* ── 홈 화면에 추가 안내 띠 ─────────────── */
+.nudge{
+  position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;margin:0 auto;max-width:440px;
+  display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:20px;
+  background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-dock);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  transform:translateY(140%);opacity:0;transition:transform .45s var(--spring),opacity .3s;pointer-events:none;
+}
+.nudge.on{transform:none;opacity:1;pointer-events:auto}
+@media (max-width:719px){.nudge{bottom:calc(86px + env(safe-area-inset-bottom,0px))}}
+.nudge img{width:44px;height:44px;border-radius:12px;flex:none;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)}
+.nudge .t{flex:1;min-width:0;font-size:13px;line-height:1.45;color:var(--ink-2);word-break:keep-all}
+.nudge .t b{display:block;font-size:14px;color:var(--ink);font-weight:750}
+.nudge .t svg{width:14px;height:14px;vertical-align:-2px;color:var(--pine)}
+.nudge .go2{flex:none;height:38px;padding:0 14px;border:0;border-radius:12px;background:var(--pine);color:var(--on-pine);font-size:13px;font-weight:750}
+.nudge .x{flex:none;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--ink-3);display:grid;place-items:center}
+.nudge .x svg{width:14px;height:14px}
+
 /* ── 알림 ─────────────────────────────────── */
 .toast{
   position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:120;
@@ -803,6 +827,13 @@ footer a{text-decoration:underline;text-underline-offset:3px;text-decoration-col
     <button class="btn2" type="button" id="shCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.6" y="8.6" width="11.4" height="11.4" rx="2.4"/><path d="M15.4 8.6V6.4A2.4 2.4 0 0 0 13 4H6.4A2.4 2.4 0 0 0 4 6.4V13a2.4 2.4 0 0 0 2.4 2.4h2.2"/></svg>링크 복사</button>
     <button class="btn2" type="button" id="shShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M8 7.4l4-3.9 4 3.9"/><path d="M6.5 11H5.8A1.8 1.8 0 0 0 4 12.8v6.4A1.8 1.8 0 0 0 5.8 21h12.4a1.8 1.8 0 0 0 1.8-1.8v-6.4a1.8 1.8 0 0 0-1.8-1.8h-.7"/></svg>공유</button>
   </div>
+</div>
+
+<div class="nudge" id="nudge" role="dialog" aria-label="홈 화면에 추가 안내">
+  <img src="./icon-192.png" alt="" width="44" height="44">
+  <p class="t" id="nudgeTxt"><b>홈 화면에 두고 앱처럼 쓰세요</b>주소창 없이 열리고, 전파가 약해도 바로 떠요.</p>
+  <button class="go2" type="button" id="nudgeGo">방법 보기</button>
+  <button class="x" type="button" id="nudgeX" aria-label="안내 닫기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1153,6 +1184,30 @@ footer a{text-decoration:underline;text-underline-offset:3px;text-decoration-col
     deferred.userChoice.then(function(res){ if (res && res.outcome === 'accepted') installed(); deferred = null; }).catch(function(){});
   });
   window.addEventListener('appinstalled', installed);
+
+  /* 처음 온 휴대폰 사용자에게 한 번만 안내 (닫으면 2주 동안 안 보임) */
+  var nudge = $('nudge');
+  var mobile = window.matchMedia('(max-width: 900px)').matches && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  var seen = 0; try { seen = +localStorage.getItem('sejong-nudge') || 0; } catch (e) {}
+  function hideNudge(save){
+    nudge.classList.remove('on');
+    if (save) { try { localStorage.setItem('sejong-nudge', String(Date.now())); } catch (e) {} }
+  }
+  if (!standalone && mobile && Date.now() - seen > 14 * 864e5) {
+    if (apple) $('nudgeTxt').innerHTML = '<b>홈 화면에 두고 앱처럼 쓰세요</b>사파리 아래쪽 공유 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M8 7.4l4-3.9 4 3.9"/><path d="M6.5 11H5.8A1.8 1.8 0 0 0 4 12.8v6.4A1.8 1.8 0 0 0 5.8 21h12.4a1.8 1.8 0 0 0 1.8-1.8v-6.4a1.8 1.8 0 0 0-1.8-1.8h-.7"/></svg> → 홈 화면에 추가';
+    setTimeout(function(){ if (!sheet.classList.contains('on')) nudge.classList.add('on'); }, 2600);
+  }
+  window.addEventListener('beforeinstallprompt', function(){ $('nudgeGo').textContent = '설치'; });
+  $('nudgeGo').addEventListener('click', function(){
+    hideNudge(true);
+    if (deferred) installBtn.click();
+    else $('install').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
+  });
+  $('nudgeX').addEventListener('click', function(){ hideNudge(true); });
+  window.addEventListener('appinstalled', function(){ hideNudge(true); });
+
+  /* 앱 바로가기(길게 누르기 메뉴)에서 '앱 찾기'로 들어온 경우 */
+  if (/[?&]focus=search\b/.test(location.search)) setTimeout(focusSearch, 500);
 
   /* ── 서비스 워커: 새 버전은 조용히 바로 적용 ── */
   if ('serviceWorker' in navigator) {
