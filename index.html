@@ -997,6 +997,8 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
     if (e.key === '/' && !e.metaKey && !e.ctrlKey && !/input|textarea/i.test(tag)) { e.preventDefault(); focusSearch(); }
   });
   window.addEventListener('resize', function(){ moveInd(); moveTopInd(); });
+  if (window.ResizeObserver) { var ro = new ResizeObserver(function(){ moveInd(); moveTopInd(); }); ro.observe(pills); ro.observe($('toptabs')); }
+  if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) $('boardTip').textContent = '아이콘에서 오른쪽 버튼을 누르면 앱 정보와 즐겨찾기가 나와요';
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ moveInd(); moveTopInd(); });
 
   /* ── 스크롤 ───────────────────────────── */
