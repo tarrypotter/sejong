@@ -928,6 +928,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
     Object.keys(views).forEach(function(k){ views[k].hidden = k !== r.tab; });
     tabLinks.forEach(function(a){ if (a.dataset.tab === r.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     moveTopInd();
+    if (r.tab === 'apps') requestAnimationFrame(moveInd);
     if (r.tab === 'apps' && r.params.cat && active !== r.params.cat) { active = r.params.cat; apply(false); }
     if (changed) window.scrollTo(0, scrolls[r.tab] || 0);
     document.title = (r.tab === 'home' ? '' : {apps:'전체 앱',fav:'즐겨찾기',more:'더보기'}[r.tab] + ' · ') + '세종월드교회 앱 모음';
