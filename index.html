@@ -3,11 +3,17 @@
 <head>
 <meta charset="utf-8">
 <script>
-  try{var t=localStorage.getItem('sejong-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}
+  (function(){
+    var r=document.documentElement,t=null;
+    try{t=localStorage.getItem('sejong-theme');}catch(e){}
+    if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.auto='1';}
+    r.dataset.theme=t;
+    if(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true))r.classList.add('is-app');
+  })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>세종월드교회 앱 모음</title>
-<meta name="description" content="세종월드교회에서 쓰는 앱 여덟 개를 한곳에 모았습니다. 교회 홈페이지, 설교·큐티 노트, 카페 주문, 실 예약, 말씀 암송, 3층 3D 공간 체험.">
+<meta name="description" content="세종월드교회 홈페이지와 교회에서 쓰는 앱 일곱 개를 한곳에 모았습니다. 설교·큐티 노트, 카페 주문, 실 예약, 말씀 암송, 3층 3D 공간 체험.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4F1E9" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,386 +22,597 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:title" content="세종월드교회 앱 모음">
-<meta property="og:description" content="설교·큐티 노트부터 카페 주문, 실 예약, 말씀 암송, 3층 3D 공간 체험까지 한곳에.">
+<meta property="og:description" content="교회 홈페이지와 설교·큐티 노트, 카페 주문, 실 예약, 말씀 암송, 3층 3D 공간 체험까지 한곳에.">
 <meta property="og:type" content="website">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+/* ── 색과 크기 ───────────────────────────────
+   종이색 바탕 + 흰 면 + 소나무색 포인트 하나.
+   홈페이지(세종월드)와 같은 짙은 초록, 같은 분홍·주황 보조색. */
 :root{
   --paper:#F4F1E9;
-  --paper-2:#EFEBE1;
-  --wash:rgba(126,167,138,.20);
+  --paper-2:#ECE8DC;
   --surface:#FFFDF8;
-  --surface-2:#F8F5ED;
-  --ink:#131D18;
-  --ink-2:#586860;
-  --ink-3:#8A958D;
-  --line:rgba(19,29,24,.105);
-  --hair:rgba(19,29,24,.05);
+  --surface-2:#F7F4EC;
+  --ink:#121B16;
+  --ink-2:#4D5B53;
+  --ink-3:#6F7C74;
+  --line:rgba(18,27,22,.10);
+  --hair:rgba(18,27,22,.06);
   --pine:#1C5741;
-  --pine-2:#2A7559;
   --on-pine:#F7F4EB;
-  --seg:rgba(19,29,24,.055);
+  --blush:#F6DCD4;
+  --coral:#C4553C;
+  --glass:rgba(250,248,242,.74);
+  --glass-line:rgba(255,255,255,.65);
+  --seg:rgba(18,27,22,.06);
   --seg-on:#FFFFFF;
-  --filters-bg:rgba(244,241,233,.80);
-  --shadow-s:0 1px 1px rgba(19,29,24,.04), 0 2px 5px -2px rgba(19,29,24,.07);
-  --shadow-m:0 1px 2px rgba(19,29,24,.04), 0 10px 24px -18px rgba(19,29,24,.40);
-  --shadow-h:0 2px 5px rgba(19,29,24,.05), 0 20px 40px -24px rgba(19,29,24,.48);
-  --seg-shadow:0 1px 1px rgba(19,29,24,.06), 0 2px 7px -3px rgba(19,29,24,.18);
-  --note:rgba(19,29,24,.035);
-  --radius:20px;
+  --note:rgba(18,27,22,.04);
+  --shadow-s:0 1px 1px rgba(18,27,22,.04),0 2px 6px -2px rgba(18,27,22,.08);
+  --shadow-m:0 1px 2px rgba(18,27,22,.04),0 12px 28px -20px rgba(18,27,22,.42);
+  --shadow-h:0 2px 6px rgba(18,27,22,.05),0 26px 48px -26px rgba(18,27,22,.5);
+  --shadow-dock:0 10px 30px -10px rgba(18,27,22,.35),0 2px 6px rgba(18,27,22,.08);
+  --r-m:14px; --r-l:22px; --r-xl:28px;
+  --bar-h:64px;
+  --spring:cubic-bezier(.32,.72,0,1);
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
   color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --paper:#0A110D;
-    --paper-2:#080E0A;
-    --wash:rgba(58,120,88,.30);
-    --surface:#121B16;
-    --surface-2:#0E1712;
-    --ink:#E8EFE8;
-    --ink-2:#98A89E;
-    --ink-3:#6E8077;
-    --line:rgba(232,239,232,.105);
-    --hair:rgba(232,239,232,.05);
-    --pine:#8FD2AF;
-    --pine-2:#A6E0C1;
-    --on-pine:#08170F;
-    --seg:rgba(255,255,255,.055);
-    --seg-on:#202C25;
-    --filters-bg:rgba(10,17,13,.80);
-    --shadow-s:0 1px 1px rgba(0,0,0,.35), 0 2px 6px -2px rgba(0,0,0,.45);
-    --shadow-m:0 1px 2px rgba(0,0,0,.35), 0 12px 26px -20px rgba(0,0,0,.9);
-    --shadow-h:0 2px 6px rgba(0,0,0,.4), 0 22px 44px -26px rgba(0,0,0,1);
-    --seg-shadow:0 1px 1px rgba(0,0,0,.4), 0 2px 7px -3px rgba(0,0,0,.6);
-    --note:rgba(255,255,255,.035);
-    color-scheme:dark;
-  }
 }
 :root[data-theme="dark"]{
   --paper:#0A110D;
-  --paper-2:#080E0A;
-  --wash:rgba(58,120,88,.30);
+  --paper-2:#070C09;
   --surface:#121B16;
-  --surface-2:#0E1712;
-  --ink:#E8EFE8;
-  --ink-2:#98A89E;
-  --ink-3:#6E8077;
-  --line:rgba(232,239,232,.105);
-  --hair:rgba(232,239,232,.05);
+  --surface-2:#0F1713;
+  --ink:#E8EFE9;
+  --ink-2:#A3B2A9;
+  --ink-3:#81928A;
+  --line:rgba(232,239,233,.10);
+  --hair:rgba(232,239,233,.06);
   --pine:#8FD2AF;
-  --pine-2:#A6E0C1;
   --on-pine:#08170F;
-  --seg:rgba(255,255,255,.055);
-  --seg-on:#202C25;
-  --filters-bg:rgba(10,17,13,.80);
-  --shadow-s:0 1px 1px rgba(0,0,0,.35), 0 2px 6px -2px rgba(0,0,0,.45);
-  --shadow-m:0 1px 2px rgba(0,0,0,.35), 0 12px 26px -20px rgba(0,0,0,.9);
-  --shadow-h:0 2px 6px rgba(0,0,0,.4), 0 22px 44px -26px rgba(0,0,0,1);
-  --seg-shadow:0 1px 1px rgba(0,0,0,.4), 0 2px 7px -3px rgba(0,0,0,.6);
-  --note:rgba(255,255,255,.035);
+  --blush:#3A231E;
+  --coral:#F09A83;
+  --glass:rgba(14,22,18,.68);
+  --glass-line:rgba(255,255,255,.07);
+  --seg:rgba(255,255,255,.06);
+  --seg-on:#22302A;
+  --note:rgba(255,255,255,.04);
+  --shadow-s:0 1px 1px rgba(0,0,0,.35),0 2px 6px -2px rgba(0,0,0,.45);
+  --shadow-m:0 1px 2px rgba(0,0,0,.35),0 14px 30px -22px rgba(0,0,0,.95);
+  --shadow-h:0 2px 6px rgba(0,0,0,.4),0 26px 50px -28px rgba(0,0,0,1);
+  --shadow-dock:0 12px 32px -10px rgba(0,0,0,.8),0 2px 6px rgba(0,0,0,.4);
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:140px}
 body{
-  margin:0;
-  min-height:100dvh;
-  background:var(--paper);
-  color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
-  font-size:16px;
-  line-height:1.6;
-  letter-spacing:-.006em;
-  -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
+  margin:0;min-height:100dvh;
+  background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:16px;line-height:1.6;letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   overflow-x:hidden;
-  padding-bottom:env(safe-area-inset-bottom);
+  -webkit-tap-highlight-color:transparent;
 }
+/* 위쪽 은은한 빛 (세종월드 히어로의 분홍과 초록을 옅게) */
 body::before{
-  content:"";position:fixed;inset:0 0 auto;height:420px;pointer-events:none;z-index:0;
-  background:radial-gradient(120% 70% at 18% -8%,var(--wash) 0%,transparent 62%);
-  opacity:.9;
+  content:"";position:absolute;inset:0 0 auto;height:620px;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(60% 70% at 12% -10%,color-mix(in srgb,var(--pine) 16%,transparent) 0%,transparent 70%),
+    radial-gradient(50% 60% at 92% -14%,color-mix(in srgb,var(--blush) 85%,transparent) 0%,transparent 72%);
 }
 a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--pine);outline-offset:3px;border-radius:8px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pine);outline-offset:3px;border-radius:10px}
 .sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 20px}
-@media (min-width:900px){.wrap{max-width:860px}}
+.wrap{position:relative;z-index:1;width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+@media (min-width:900px){.wrap{padding:0 32px}}
 
-/* ── 머리말 ───────────────────────────────── */
-.hero{padding:calc(26px + env(safe-area-inset-top, 0px)) 0 0}
-/* 모바일 브라우저: 위쪽 여백을 조금 더 둔다 */
-@media (max-width:720px) and (display-mode: browser){
-  .hero{padding-top:calc(40px + env(safe-area-inset-top, 0px))}
+/* ── 상단 바 (유리) ───────────────────────── */
+.bar{
+  position:sticky;top:0;z-index:40;
+  padding-top:env(safe-area-inset-top,0px);
+  transition:background .25s ease,box-shadow .25s ease;
 }
-/* 아이폰 사파리·인앱 브라우저: 상태 표시줄 아래 떠 있는 상단 주소창이
-   로고·제목·테마 버튼을 덮지 않도록 그 아래로 헤더를 내린다.
-   (안전 영역 값이 0이거나 상태 표시줄 높이만 와도 주소창 높이를 넘기도록 바닥값을 둔다) */
-@supports (-webkit-touch-callout: none){
-  @media (max-width:720px) and (display-mode: browser){
-    .hero{padding-top:max(calc(env(safe-area-inset-top, 0px) + 32px), 134px)}
-  }
+.bar.scrolled{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+  box-shadow:0 1px 0 var(--line);
 }
-.hero-top{display:flex;align-items:center;gap:10px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.bar-in{display:flex;align-items:center;gap:8px;height:var(--bar-h)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;margin-right:auto}
 .mark{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;
-  background:linear-gradient(160deg,#265F47,#123324 70%);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.16), 0 4px 10px -6px rgba(9,30,20,.6);}
-.mark svg{width:22px;height:22px;display:block;color:#F2EDDF}
-.brand-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
-.brand-txt b{font-size:12.5px;font-weight:700;letter-spacing:.01em;color:var(--ink)}
-.brand-txt span{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.icon-btn{margin-left:auto;width:40px;height:40px;flex:none;display:grid;place-items:center;
-  border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink-2);
-  box-shadow:var(--shadow-s);cursor:pointer;transition:color .18s,border-color .18s,transform .18s,background .18s}
-.icon-btn:active{transform:scale(.94)}
-.icon-btn svg{width:17px;height:17px}
-.icon-btn .moon{display:none}
-:root[data-theme="dark"] .icon-btn .moon{display:block}
-:root[data-theme="dark"] .icon-btn .sun{display:none}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .icon-btn .moon{display:block}
-  :root:not([data-theme="light"]) .icon-btn .sun{display:none}
+  background:linear-gradient(160deg,#2A6A4F,#123324 72%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.18),0 6px 14px -8px rgba(9,30,20,.7)}
+.mark svg{width:22px;height:22px;color:#F2EDDF}
+.brand b{display:block;font-size:15px;font-weight:750;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.brand small{display:block;font-size:12px;font-weight:550;color:var(--ink-3);line-height:1.3}
+.ibtn{
+  width:42px;height:42px;flex:none;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink-2);
+  box-shadow:var(--shadow-s);
+  transition:transform .2s var(--spring),color .2s,background .2s,border-color .2s;
 }
-.lead{
-  margin:26px 0 0;
-  max-width:31em;
-  font-size:14.5px;line-height:1.72;color:var(--ink-2);
-  word-break:keep-all;
+.ibtn:hover{color:var(--ink)}
+.ibtn:active{transform:scale(.92)}
+.ibtn svg{width:18px;height:18px}
+.ibtn .moon{display:none}
+:root[data-theme="dark"] .ibtn .moon{display:block}
+:root[data-theme="dark"] .ibtn .sun{display:none}
+.back{width:auto;padding:0 12px 0 8px;display:flex;align-items:center;gap:4px;font-size:13.5px;font-weight:650;color:var(--ink)}
+.back svg{width:20px;height:20px}
+.back[hidden]{display:none}
+.back + .brand .mark{display:none}
+@media (min-width:520px){.back + .brand .mark{display:grid}}
+.search-btn .label,.kbd{display:none}
+@media (hover:hover) and (min-width:900px){
+  .search-btn{width:auto;padding:0 10px 0 13px;gap:10px;display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--ink-3)}
+  .search-btn .label{display:inline}
+  .kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:7px;
+    background:var(--seg);font-size:11.5px;font-weight:700;color:var(--ink-3)}
 }
-.meta{display:flex;align-items:center;gap:12px;margin:18px 0 0;font-size:12px;color:var(--ink-3);letter-spacing:.01em}
-.meta b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
-.meta i{width:3px;height:3px;border-radius:50%;background:var(--ink-3);opacity:.5}
+@media (max-width:379px){#shareBtn{display:none}}
 
-/* ── 거르개 ───────────────────────────────── */
-.filters{
-  position:sticky;top:0;z-index:20;
-  margin:16px -20px 0;padding:10px 20px;
-  background:var(--filters-bg);
-  -webkit-backdrop-filter:blur(16px) saturate(150%);
-  backdrop-filter:blur(16px) saturate(150%);
-  border-bottom:1px solid transparent;
-  transition:border-color .22s ease;
+/* ── 인사 ─────────────────────────────────── */
+.hello{padding:18px 0 4px}
+.hello .day{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:650;color:var(--ink-3)}
+.hello .day i{width:6px;height:6px;border-radius:50%;background:var(--pine);opacity:.7}
+.hello h1{
+  margin:8px 0 0;font-size:clamp(28px,7vw,48px);line-height:1.18;font-weight:800;letter-spacing:-.04em;
+  word-break:keep-all;text-wrap:balance;
 }
-.filters.stuck{border-bottom-color:var(--line)}
-.pills{position:relative;display:flex;gap:2px;width:max-content;max-width:100%;
-  padding:4px;border-radius:999px;background:var(--seg)}
-.ind{
-  position:absolute;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;
-  background:var(--seg-on);box-shadow:var(--seg-shadow);
-  transition:transform .34s cubic-bezier(.32,.72,0,1), width .34s cubic-bezier(.32,.72,0,1);
-  will-change:transform,width;pointer-events:none;
+.hello h1 em{font-style:normal;color:var(--pine)}
+.hello p.sub{margin:12px 0 0;max-width:36em;font-size:15px;line-height:1.7;color:var(--ink-2);word-break:keep-all;text-wrap:pretty}
+@media (min-width:900px){.hello{padding:40px 0 8px}.hello p.sub{font-size:16px}}
+
+/* ── 대표 타일: 교회 홈페이지 ────────────── */
+.feature{
+  position:relative;isolation:isolate;overflow:hidden;
+  margin:22px 0 0;padding:22px 20px 18px;border-radius:var(--r-xl);
+  color:#F4EFE3;
+  background:
+    radial-gradient(120% 90% at 100% 0%,rgba(246,220,212,.22) 0%,transparent 55%),
+    linear-gradient(155deg,#245C45 0%,#14392C 58%,#0D261D 100%);
+  box-shadow:0 30px 60px -36px rgba(13,38,29,.9),inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06);
 }
-.pill{
-  position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;
-  min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;cursor:pointer;
-  font-size:13.5px;font-weight:650;letter-spacing:-.01em;color:var(--ink-2);
-  -webkit-tap-highlight-color:transparent;
-  transition:color .2s ease;
+.feature::before{ /* 표어 글자를 크게, 옅게 */
+  content:"Μάρτυς";position:absolute;right:-6px;bottom:-30px;z-index:-1;
+  font:italic 800 clamp(104px,27vw,220px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.04em;
+  color:rgba(255,255,255,.07);pointer-events:none;white-space:nowrap;
 }
+.feature::after{ /* 천천히 지나가는 빛 */
+  content:"";position:absolute;inset:-60%;z-index:-1;pointer-events:none;
+  background:conic-gradient(from 0deg at 50% 50%,transparent 0 72%,rgba(255,255,255,.08) 82%,transparent 92%);
+  animation:sweep 16s linear infinite;
+}
+@keyframes sweep{to{transform:rotate(1turn)}}
+.feature .chip{
+  display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:999px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);
+  font-size:12px;font-weight:650;color:#F4EFE3;
+}
+.feature .chip i{width:6px;height:6px;border-radius:50%;background:#F09A83;box-shadow:0 0 0 3px rgba(240,154,131,.25)}
+.feature h2{margin:14px 0 0;font-size:clamp(23px,5.6vw,32px);line-height:1.25;font-weight:800;letter-spacing:-.035em}
+.feature .verse{margin:10px 0 0;max-width:30em;font-size:14px;line-height:1.75;color:rgba(244,239,227,.84);word-break:keep-all}
+.feature .verse small{display:block;margin-top:4px;font-size:12px;color:rgba(244,239,227,.62)}
+.feature .main-link{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.feature .main-link:focus-visible{outline-color:#F6DCD4;outline-offset:-4px}
+.feature .actions{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 0}
+.cta{
+  display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:999px;
+  background:#F4EFE3;color:#14392C;font-size:14px;font-weight:750;
+  box-shadow:0 8px 18px -10px rgba(0,0,0,.6);
+  transition:transform .2s var(--spring),gap .25s var(--spring);
+}
+.cta:hover{gap:12px}
+.cta:active{transform:scale(.96)}
+.cta svg{width:16px;height:16px}
+.quick{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.quick a{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  min-height:72px;padding:10px 4px;border-radius:var(--r-m);
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);
+  font-size:12.5px;font-weight:650;color:#F4EFE3;text-align:center;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:background .2s,transform .2s var(--spring);
+}
+.quick a:hover{background:rgba(255,255,255,.15)}
+.quick a:active{transform:scale(.95)}
+.quick svg{width:20px;height:20px;opacity:.92}
+@media (min-width:760px){
+  .feature{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:28px;align-items:end;padding:32px 30px 28px}
+  .feature .txt{grid-column:1}
+  .feature .quick{grid-column:2;grid-row:1;align-self:end;margin:0}
+  .feature .quick a{min-height:92px;font-size:13px}
+}
+
+/* ── 런처 (홈 화면 아이콘처럼) ───────────── */
+.sect-h{display:flex;align-items:baseline;gap:10px;margin:30px 0 12px}
+.sect-h h2{margin:0;font-size:18px;font-weight:780;letter-spacing:-.025em}
+.sect-h .hint{font-size:12.5px;color:var(--ink-3);font-weight:550}
+.launcher{
+  display:grid;grid-auto-flow:column;grid-auto-columns:76px;gap:4px;
+  margin:0 -20px;padding:4px 20px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;
+  scrollbar-width:none;overscroll-behavior-x:contain;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+}
+.launcher::-webkit-scrollbar{display:none}
+@media (min-width:720px){
+  .launcher{grid-auto-flow:row;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-columns:auto;margin:0;padding:4px 0 10px;overflow:visible;-webkit-mask-image:none;mask-image:none}
+}
+.app{
+  scroll-snap-align:start;
+  display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 2px;border-radius:16px;
+  font-size:12px;font-weight:600;color:var(--ink-2);text-align:center;line-height:1.3;word-break:keep-all;
+  transition:transform .22s var(--spring);
+}
+.app:active{transform:scale(.9)}
+.ic{
+  --h:158;position:relative;width:60px;height:60px;border-radius:18px;display:grid;place-items:center;
+  color:#fff;
+  background:linear-gradient(155deg,hsl(var(--h) 46% 46%),hsl(calc(var(--h) + 18) 52% 30%));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.08),0 10px 18px -12px hsl(var(--h) 50% 25% / .9);
+  transition:transform .25s var(--spring);
+}
+.ic::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 46%)}
+.ic svg{width:27px;height:27px;position:relative}
+.ic .dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--coral);border:2px solid var(--paper)}
+@media (hover:hover){.app:hover .ic{transform:translateY(-3px) scale(1.05)}}
+.app.church .ic{background:linear-gradient(155deg,#2A6A4F,#123324)}
+
+/* ── 찾기 + 분류 (붙는 줄) ───────────────── */
+.tools{
+  position:sticky;top:calc(var(--bar-h) + env(safe-area-inset-top,0px));z-index:30;
+  margin:20px -20px 0;padding:10px 20px;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  transition:background .2s,box-shadow .2s;
+}
+.tools.stuck{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+  box-shadow:0 1px 0 var(--line);
+}
+@media (min-width:900px){.tools{margin:26px -32px 0;padding:10px 32px;flex-wrap:nowrap}}
+.field{
+  position:relative;flex:1 1 100%;min-width:0;display:flex;align-items:center;
+  height:48px;padding:0 9px 0 42px;border-radius:15px;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-s);
+  transition:border-color .2s,box-shadow .2s;
+}
+.field:focus-within{border-color:color-mix(in srgb,var(--pine) 55%,var(--line));box-shadow:0 0 0 4px color-mix(in srgb,var(--pine) 14%,transparent)}
+.field > svg{position:absolute;left:14px;width:18px;height:18px;color:var(--ink-3)}
+.field input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;font-size:16px;color:var(--ink)}
+.field input::placeholder{color:var(--ink-3)}
+.field input::-webkit-search-cancel-button{display:none}
+.clear{display:none;width:30px;height:30px;border:0;border-radius:9px;background:var(--seg);color:var(--ink-2);place-items:center}
+.clear svg{width:13px;height:13px}
+.field.has .clear{display:grid}
+@media (min-width:900px){.field{flex:0 1 400px}}
+.pills{position:relative;display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--seg);
+  max-width:100%;overflow-x:auto;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.ind{position:absolute;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;background:var(--seg-on);box-shadow:var(--shadow-s);
+  transition:transform .38s var(--spring),width .38s var(--spring);pointer-events:none}
+.pill{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;
+  font-size:13.5px;font-weight:650;color:var(--ink-2);transition:color .2s}
 .pill[aria-pressed="true"]{color:var(--pine)}
-.pill .n{font-size:11px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;transition:color .2s}
-.pill[aria-pressed="true"] .n{color:var(--pine);opacity:.75}
+.pill .n{font-size:11px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.pill[aria-pressed="true"] .n{color:var(--pine);opacity:.8}
+@media (max-width:399px){.pill{padding:0 11px}}
+@media (min-width:900px){.pills{margin-left:auto}}
 
-/* ── 묶음 ────────────────────────────────── */
-main{margin:24px 0 0}
-.group{margin:0 0 22px;scroll-margin-top:76px}
+/* ── 앱 카드 ─────────────────────────────── */
+main{margin:16px 0 0}
+.group{margin:0 0 26px}
 .group[hidden]{display:none}
-.grp{
-  display:flex;align-items:center;gap:10px;
-  margin:0 0 10px;padding:0 2px;
-  font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--ink-3);
-}
-.grp[hidden]{display:none}
+.grp{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:0 2px;font-size:13px;font-weight:750;color:var(--ink-3)}
 .grp::after{content:"";flex:1;height:1px;background:var(--line)}
-.cards{display:grid;gap:10px}
-@media (min-width:900px){.cards{grid-template-columns:1fr 1fr;gap:12px}}
-
-/* ── 카드 ────────────────────────────────── */
+.grp[hidden]{display:none}
+.cards{display:grid;gap:12px}
+@media (min-width:680px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1080px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media (min-width:680px){.cards .card.wide{grid-column:1 / -1}}
 .card{
-  --h:158;
-  position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);
-  column-gap:13px;align-content:start;align-items:start;
-  padding:15px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  box-shadow:var(--shadow-m);
-  -webkit-tap-highlight-color:transparent;
-  transition:transform .2s cubic-bezier(.32,.72,0,1), box-shadow .24s ease, border-color .2s ease;
+  --h:158;--mx:50%;--my:0%;
+  position:relative;isolation:isolate;
+  display:flex;flex-direction:column;
+  padding:16px;border-radius:var(--r-l);
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-m);
+  transition:transform .25s var(--spring),box-shadow .25s ease,border-color .2s ease;
 }
-.card::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
-  opacity:.7;
+.card[hidden]{display:none}
+.card::before{ /* 손끝을 따라오는 빛 (마우스) */
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;
+  background:radial-gradient(380px circle at var(--mx) var(--my),color-mix(in srgb,hsl(var(--h) 55% 50%) 12%,transparent),transparent 60%);
+  transition:opacity .3s;
 }
-:root[data-theme="dark"] .card::after{box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .card::after{box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
-}
-.card:active{transform:scale(.988)}
 @media (hover:hover){
-  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-h);
-    border-color:color-mix(in srgb, var(--pine) 26%, var(--line))}
-  .card:hover .go{background:var(--pine);border-color:transparent;color:var(--on-pine);transform:translate(1px,-1px)}
-  .card:hover .badge{transform:translateY(-1px) scale(1.03)}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-h);border-color:color-mix(in srgb,hsl(var(--h) 45% 45%) 28%,var(--line))}
+  .card:hover::before{opacity:1}
+  .card:hover .badge{transform:scale(1.06) rotate(-3deg)}
 }
+.card:active{transform:scale(.985)}
+.card-head{display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:14px;align-items:center}
 .badge{
-  grid-column:1;grid-row:1;align-self:start;
-  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
-  background:var(--surface-2);
-  background:linear-gradient(158deg,
-    color-mix(in srgb, hsl(var(--h) 52% 52%) 13%, var(--surface)),
-    color-mix(in srgb, hsl(var(--h) 52% 52%) 7%, var(--surface)));
-  color:color-mix(in srgb, hsl(var(--h) 58% 42%) 62%, var(--ink));
-  box-shadow:inset 0 0 0 1px color-mix(in srgb, hsl(var(--h) 48% 48%) 17%, transparent),
-             inset 0 1px 0 rgba(255,255,255,.5);
-  transition:transform .22s cubic-bezier(.32,.72,0,1);
+  width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+  color:#fff;position:relative;flex:none;
+  background:linear-gradient(155deg,hsl(var(--h) 46% 46%),hsl(calc(var(--h) + 18) 52% 30%));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 18px -12px hsl(var(--h) 50% 25% / .9);
+  transition:transform .3s var(--spring);
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .badge{box-shadow:inset 0 0 0 1px color-mix(in srgb, hsl(var(--h) 60% 60%) 20%, transparent),
-    inset 0 1px 0 rgba(255,255,255,.05)}
+.badge::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 48%)}
+.badge svg{width:25px;height:25px;position:relative}
+.church-card .badge{background:linear-gradient(155deg,#2A6A4F,#123324)}
+.card h3{margin:0;font-size:16.5px;line-height:1.38;font-weight:750;letter-spacing:-.025em;word-break:keep-all}
+.card h3 a::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+.card h3 a:focus-visible{outline:none}
+.card:has(h3 a:focus-visible){outline:2px solid var(--pine);outline-offset:3px}
+.kicker{margin:2px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-3)}
+.more{
+  position:relative;z-index:2;align-self:start;
+  width:38px;height:38px;margin:-6px -6px 0 0;border:0;border-radius:12px;background:transparent;color:var(--ink-3);
+  display:grid;place-items:center;transition:background .2s,color .2s,transform .2s var(--spring);
 }
-:root[data-theme="dark"] .badge{box-shadow:inset 0 0 0 1px color-mix(in srgb, hsl(var(--h) 60% 60%) 20%, transparent),
-  inset 0 1px 0 rgba(255,255,255,.05)}
-.badge svg{width:22px;height:22px;display:block}
-@media (min-width:900px){.desc{font-size:14px}.card h3{font-size:16.2px}}
-.card-top{grid-column:2;grid-row:1;min-width:0;padding-top:10px}
-.card h3{
-  margin:0;font-size:15.8px;line-height:1.42;font-weight:700;letter-spacing:-.018em;
-  word-break:keep-all;padding-right:34px;
+.more:hover{background:var(--seg);color:var(--ink)}
+.more:active{transform:scale(.9)}
+.more svg{width:18px;height:18px}
+.desc{margin:14px 0 0;font-size:14px;line-height:1.7;color:var(--ink-2);word-break:keep-all;text-wrap:pretty}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.tags li{font-size:11.5px;font-weight:650;line-height:1.5;padding:4px 9px;border-radius:8px;white-space:nowrap;
+  color:color-mix(in srgb,hsl(var(--h) 50% 32%) 72%,var(--ink-2));
+  background:color-mix(in srgb,hsl(var(--h) 50% 50%) 10%,transparent)}
+:root[data-theme="dark"] .tags li{color:color-mix(in srgb,hsl(var(--h) 60% 74%) 75%,var(--ink-2));background:color-mix(in srgb,hsl(var(--h) 50% 50%) 14%,transparent)}
+.note{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:9px 11px;border-radius:12px;
+  background:var(--note);font-size:12px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+.note svg{flex:none;width:13px;height:13px;margin-top:3px;opacity:.8}
+.open-hint{
+  display:flex;align-items:center;justify-content:space-between;margin:auto 0 0;padding-top:14px;
+  font-size:12.5px;font-weight:650;color:var(--ink-3);
 }
-.desc{
-  display:block;grid-column:1 / -1;margin:12px 0 0;font-size:13.5px;line-height:1.7;color:var(--ink-2);
-  word-break:keep-all;
-}
-.tags{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:5px;margin:11px 0 0;padding:0;list-style:none}
-.tags li{
-  font-size:11px;font-weight:600;letter-spacing:-.005em;line-height:1.5;
-  padding:3px 8px;border-radius:8px;color:color-mix(in srgb, var(--pine) 74%, var(--ink-2));
-  background:color-mix(in srgb, var(--pine) 7%, transparent);
-  white-space:nowrap;
-}
-.note{
-  grid-column:1 / -1;
-  display:flex;gap:7px;align-items:flex-start;
-  margin:11px 0 0;padding:8px 10px 8px 9px;border-radius:10px;
-  background:var(--note);
-  font-size:11.5px;line-height:1.6;color:color-mix(in srgb, var(--ink-2) 82%, var(--ink-3));
-  word-break:keep-all;
-}
-.note svg{flex:none;width:12px;height:12px;margin-top:2px;opacity:.85}
-.go{
-  position:absolute;top:14px;right:14px;z-index:2;
-  width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
-  border:1px solid var(--line);color:var(--ink-3);
-  transition:background .2s,color .2s,transform .2s,border-color .2s;
-}
-.go svg{width:12px;height:12px}
+.open-hint::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--hair)}
+.open-hint{position:relative}
+.open-hint .go{display:inline-flex;align-items:center;gap:6px;color:var(--pine);transition:gap .25s var(--spring)}
+.open-hint .go svg{width:14px;height:14px}
+.card .tags + .open-hint,.card .note + .open-hint,.card .desc + .open-hint{margin-top:14px}
+@media (hover:hover){.card:hover .open-hint .go{gap:10px}}
+.match{background:color-mix(in srgb,var(--coral) 24%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+
+/* 결과 없음 */
+.empty{display:none;text-align:center;padding:44px 20px 36px;border-radius:var(--r-l);border:1px dashed var(--line);margin:0 0 26px}
+.empty.on{display:block;animation:rise .4s var(--spring)}
+.empty .em{width:56px;height:56px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;background:var(--seg);color:var(--ink-3)}
+.empty .em svg{width:24px;height:24px}
+.empty h3{margin:0;font-size:16px;font-weight:750}
+.empty p{margin:6px auto 16px;max-width:26em;font-size:13.5px;color:var(--ink-2);word-break:keep-all}
+.btn2{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface);font-size:13.5px;font-weight:700;box-shadow:var(--shadow-s);transition:transform .18s var(--spring),background .2s}
+.btn2:hover{background:var(--surface-2)}
+.btn2:active{transform:scale(.96)}
 
 /* ── 홈 화면에 추가 ───────────────────────── */
 .install{
-  margin:26px 0 0;padding:18px 16px 16px;
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow-m);
+  position:relative;overflow:hidden;margin:8px 0 0;padding:20px 18px 18px;border-radius:var(--r-xl);
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-m);
 }
-@media (min-width:640px){
-  .install{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;padding:20px 20px 18px;align-items:start}
-  .install h2,.install .sub{grid-column:1}
-  .install .sub{margin-top:8px}
-  .steps{grid-column:2;grid-row:1 / span 2;margin-top:0}
-  .install-foot{grid-column:1 / -1;margin-top:16px;padding-top:14px;border-top:1px solid var(--hair)}
+.install .phone{display:none}
+@media (min-width:760px){
+  .install{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 132px;column-gap:28px;padding:26px 28px;align-items:center}
+  .install .phone{display:block;grid-column:3;grid-row:1 / span 2;justify-self:end}
+  .install .head{grid-column:1}
+  .steps{grid-column:2;grid-row:1 / span 2;margin:0!important}
+  .install-foot{grid-column:1}
 }
-.install h2{
-  margin:0;font-size:14.5px;font-weight:750;letter-spacing:-.02em;
-}
-.install .sub{margin:6px 0 0;font-size:12.5px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
-.steps{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:9px;counter-reset:s}
+.install h2{margin:0;font-size:17px;font-weight:780;letter-spacing:-.025em}
+.install .sub{margin:6px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
+.steps{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
 .steps[hidden]{display:none}
-.steps li{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
-.steps li::before{
-  counter-increment:s;content:counter(s);
-  flex:none;width:19px;height:19px;border-radius:7px;display:grid;place-items:center;
-  font-size:10.5px;font-weight:700;color:var(--pine);
-  background:color-mix(in srgb, var(--pine) 11%, transparent);
-}
-.steps b{color:var(--ink);font-weight:650}
-.install-foot{display:flex;align-items:center;gap:10px;margin:14px 0 0;flex-wrap:wrap}
-.btn{
-  display:inline-flex;align-items:center;gap:7px;
-  min-height:40px;padding:0 15px;border:0;border-radius:11px;cursor:pointer;
-  background:var(--pine);color:var(--on-pine);
-  font-size:12.5px;font-weight:700;letter-spacing:-.01em;
-  box-shadow:0 1px 2px rgba(9,30,20,.22), inset 0 1px 0 rgba(255,255,255,.14);
-  transition:transform .16s,filter .2s;
-}
-.btn:active{transform:scale(.97)}
+.steps li{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+.steps li::before{counter-increment:s;content:counter(s);flex:none;width:22px;height:22px;border-radius:8px;display:grid;place-items:center;
+  font-size:11.5px;font-weight:750;color:var(--pine);background:color-mix(in srgb,var(--pine) 12%,transparent)}
+.steps b{color:var(--ink);font-weight:700}
+.install-foot{display:flex;align-items:center;gap:10px;margin:16px 0 0;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border:0;border-radius:14px;
+  background:var(--pine);color:var(--on-pine);font-size:14px;font-weight:750;
+  box-shadow:0 8px 16px -10px rgba(9,30,20,.7),inset 0 1px 0 rgba(255,255,255,.16);transition:transform .18s var(--spring)}
+.btn:active{transform:scale(.96)}
 .btn[hidden]{display:none}
-.btn svg{width:14px;height:14px}
-.install-state{margin:0;font-size:11.5px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.btn svg{width:16px;height:16px}
+.install-state{margin:0;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:7px}
 .install-state[hidden]{display:none}
-.install-state svg{width:13px;height:13px;color:var(--pine)}
-.platform{margin:0;font-size:11px;color:var(--ink-3)}
+.install-state svg{width:15px;height:15px;color:var(--pine)}
+.platform{margin:0;font-size:12.5px;color:var(--ink-3)}
 .platform[hidden]{display:none}
+.phone{width:112px;height:190px;border-radius:26px;padding:9px;background:var(--paper-2);border:1px solid var(--line);box-shadow:inset 0 0 0 4px var(--surface)}
+.phone .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:18px 6px}
+.phone .grid span{aspect-ratio:1;border-radius:9px;background:var(--seg)}
+.phone .grid span.me{background:linear-gradient(160deg,#2A6A4F,#123324);animation:pop 2.6s var(--spring) infinite}
+@keyframes pop{0%,60%,100%{transform:scale(1)}70%{transform:scale(1.16)}80%{transform:scale(.95)}}
 
-/* ── 아래 ────────────────────────────────── */
-footer{
-  margin:28px 0 0;padding:20px 2px calc(36px + env(safe-area-inset-bottom));
-  border-top:1px solid var(--line);
-  font-size:11.5px;line-height:1.75;color:var(--ink-3);
+footer{margin:30px 0 0;padding:22px 2px 40px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.8;color:var(--ink-3)}
+footer p{margin:0 0 4px;word-break:keep-all}
+footer b{color:var(--ink-2);font-weight:700}
+footer a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--ink-3) 50%,transparent)}
+
+/* ── 아래 독 (휴대폰) ─────────────────────── */
+.dock{display:none}
+@media (max-width:719px){
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .dock{
+    position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;transform:translateX(-50%);
+    display:flex;gap:2px;padding:6px;border-radius:24px;width:min(380px,calc(100% - 28px));
+    background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-dock);
+    -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+    transition:transform .38s var(--spring),opacity .25s;
+  }
+  .dock.away{transform:translate(-50%,140%);opacity:0}
+  .dock button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:54px;border:0;border-radius:18px;background:none;
+    font-size:11px;font-weight:650;color:var(--ink-2);transition:background .2s,transform .2s var(--spring),color .2s}
+  .dock button:active{transform:scale(.9);background:var(--seg)}
+  .dock button.on{color:var(--pine);background:color-mix(in srgb,var(--pine) 10%,transparent)}
+  .dock svg{width:21px;height:21px}
 }
-footer p{margin:0 0 5px;word-break:keep-all}
-footer p:last-child{margin:0}
-footer b{color:var(--ink-2);font-weight:650}
 
-/* 등장 */
-@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-.card{animation:rise .45s cubic-bezier(.32,.72,0,1) backwards}
-.cards .card:nth-child(2){animation-delay:.05s}
-.cards .card:nth-child(3){animation-delay:.1s}
-.cards .card:nth-child(4){animation-delay:.15s}
-.hero-top{animation:rise .5s cubic-bezier(.32,.72,0,1) backwards}
+/* ── 시트 (⋯ 눌렀을 때) ───────────────────── */
+.scrim{position:fixed;inset:0;z-index:80;background:rgba(5,12,8,.45);opacity:0;pointer-events:none;transition:opacity .3s;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;z-index:90;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;
+  padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));
+  background:var(--surface);border-radius:28px 28px 0 0;box-shadow:0 -20px 50px -20px rgba(0,0,0,.4);
+  transform:translateY(105%);transition:transform .42s var(--spring),visibility 0s linear .42s;
+  visibility:hidden;
+}
+.sheet.on{transform:none;visibility:visible;transition:transform .42s var(--spring),visibility 0s}
+@media (min-width:720px){
+  .sheet{bottom:auto;top:50%;border-radius:28px;width:calc(100% - 40px);padding:24px;transform:translateY(-46%) scale(.96);opacity:0;
+    transition:transform .35s var(--spring),opacity .25s,visibility 0s linear .35s}
+  .sheet.on{transform:translateY(-50%);opacity:1;transition:transform .35s var(--spring),opacity .25s,visibility 0s}
+  .sheet .grab{display:none}
+}
+.grab{width:40px;height:5px;margin:0 auto 14px;border-radius:9px;background:var(--line)}
+.sh-top{display:flex;gap:14px;align-items:center}
+.sh-top h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.3;word-break:keep-all}
+.sh-top p{margin:2px 0 0;font-size:12.5px;color:var(--ink-3);word-break:break-all}
+.sh-desc{margin:14px 0 0;font-size:14.5px;line-height:1.7;color:var(--ink-2);word-break:keep-all}
+.sheet .tags{margin-top:12px}
+.sh-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 0}
+.sh-acts .btn{grid-column:1 / -1;justify-content:center;height:52px;font-size:15px}
+.sh-acts .btn2{justify-content:center;height:48px}
+.sh-acts .btn2 svg{width:16px;height:16px}
+
+/* ── 알림 ─────────────────────────────────── */
+.toast{
+  position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:120;
+  transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  padding:11px 16px;border-radius:14px;background:#14211B;color:#EEF3EF;font-size:13.5px;font-weight:650;
+  box-shadow:0 14px 30px -12px rgba(0,0,0,.5);transition:transform .35s var(--spring),opacity .25s;white-space:nowrap;
+}
+.toast.on{transform:translate(-50%,0);opacity:1}
+@media (min-width:720px){.toast{bottom:32px}}
+.offline{
+  position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:130;margin:0 auto;max-width:460px;
+  display:none;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:#3B2A15;color:#FBEBD2;font-size:13px;font-weight:600;
+  box-shadow:0 12px 26px -12px rgba(0,0,0,.5);
+}
+.offline.on{display:flex}
+.offline svg{width:16px;height:16px;flex:none}
+
+/* ── 앱으로 열 때 시작 화면 ───────────────── */
+.splash{display:none}
+.is-app .splash{
+  position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--paper);
+  animation:splashOut .4s ease .7s forwards;
+}
+.splash .mark{width:76px;height:76px;border-radius:24px;animation:splashIn .65s var(--spring) both}
+.splash .mark svg{width:42px;height:42px}
+@keyframes splashIn{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+
+/* 처음 뜰 때 */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hello{animation:rise .6s var(--spring) backwards}
+.feature{animation:rise .6s var(--spring) .06s backwards}
+.launcher .app{animation:rise .5s var(--spring) backwards}
+.launcher .app:nth-child(2){animation-delay:.03s}.launcher .app:nth-child(3){animation-delay:.06s}.launcher .app:nth-child(4){animation-delay:.09s}
+.launcher .app:nth-child(5){animation-delay:.12s}.launcher .app:nth-child(6){animation-delay:.15s}.launcher .app:nth-child(7){animation-delay:.18s}.launcher .app:nth-child(8){animation-delay:.21s}
+.launcher.again .app{animation:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
 @media (prefers-reduced-motion:reduce){
-  *{transition:none!important;animation:none!important}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .is-app .splash{display:none}
 }
 </style>
 </head>
 <body>
+<div class="splash" aria-hidden="true">
+  <span class="mark"><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M28 84V50a20 20 0 0 1 40 0v34"/><path d="M48 14v28M36 25h24"/></svg></span>
+</div>
+
+<div class="offline" id="offline" role="status">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.7M9.6 5.1A15 15 0 0 1 22 8.8M5 12.6a10 10 0 0 1 4-2.2M14.6 10.6A10 10 0 0 1 19 12.6M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg>
+  <span>인터넷이 끊겼어요. 목록은 그대로 보이고, 앱은 연결된 뒤에 열려요.</span>
+</div>
+
+<header class="bar" id="bar">
+  <div class="wrap bar-in">
+    <button class="ibtn back" id="backBtn" type="button" hidden aria-label="이전 화면으로 돌아가기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.6 5.4 8 12l6.6 6.6"/></svg>
+      <span>뒤로</span>
+    </button>
+    <a class="brand" href="./" aria-label="세종월드교회 앱 모음 처음으로">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M28 84V50a20 20 0 0 1 40 0v34"/><path d="M48 14v28M36 25h24"/></svg>
+      </span>
+      <span><b>세종월드교회</b><small>앱 모음</small></span>
+    </a>
+    <button class="ibtn search-btn" id="searchBtn" type="button" aria-label="앱 찾기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="m20 20-4.2-4.2"/></svg>
+      <span class="label">앱 찾기</span><span class="kbd">/</span>
+    </button>
+    <button class="ibtn" id="shareBtn" type="button" aria-label="이 페이지 공유하기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M8 7.4l4-3.9 4 3.9"/><path d="M6.5 11H5.8A1.8 1.8 0 0 0 4 12.8v6.4A1.8 1.8 0 0 0 5.8 21h12.4a1.8 1.8 0 0 0 1.8-1.8v-6.4a1.8 1.8 0 0 0-1.8-1.8h-.7"/></svg>
+    </button>
+    <button class="ibtn" id="themeBtn" type="button" aria-label="어두운 화면으로 바꾸기">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.1"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.4A8.4 8.4 0 0 1 10.6 4a8.4 8.4 0 1 0 9.4 9.4Z"/></svg>
+    </button>
+  </div>
+</header>
+
 <div class="wrap">
-  <header class="hero">
-    <div class="hero-top">
-      <div class="brand">
-        <span class="mark" aria-hidden="true">
-          <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M28 84V50a20 20 0 0 1 40 0v34"/>
-            <path d="M48 14v28M36 25h24"/>
-          </svg>
-        </span>
-        <span class="brand-txt">
-          <b>세종월드교회</b>
-          <span>Apps</span>
-        </span>
+  <section class="hello" aria-labelledby="hello-h">
+    <p class="day"><i aria-hidden="true"></i><span id="today">세종월드교회</span></p>
+    <h1 id="hello-h"><span id="greet">반가워요.</span><br>필요한 <em>교회 앱</em>을 바로 여세요</h1>
+    <p class="sub">교회 홈페이지와 설교·큐티 노트, 카페 주문, 실 예약, 말씀 암송, 3층 공간 둘러보기까지 한곳에 모았어요.</p>
+  </section>
+
+  <!-- 대표 타일: 교회 홈페이지 -->
+  <section class="feature" aria-labelledby="feat-h">
+    <a class="main-link" href="https://tarrypotter.github.io/sejongworld/#/home" target="_blank" rel="noopener" data-track="home" tabindex="-1" aria-hidden="true"></a>
+    <div class="txt">
+      <span class="chip"><i aria-hidden="true"></i>교회 홈페이지 · 2026년 표어</span>
+      <h2 id="feat-h">세종월드교회 홈페이지</h2>
+      <p class="verse">“오직 성령이 너희에게 임하시면 너희가 권능을 받고 … 땅 끝까지 이르러 내 증인이 되리라”<small>사도행전 1장 8절</small></p>
+      <div class="actions">
+        <a class="cta" href="https://tarrypotter.github.io/sejongworld/#/home" target="_blank" rel="noopener" data-track="home">
+          홈페이지 열기
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M8.8 4.2 12.5 8l-3.7 3.8"/></svg>
+        </a>
       </div>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="어두운 화면으로 바꾸기">
-        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.1"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
-        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.4A8.4 8.4 0 0 1 10.6 4a8.4 8.4 0 1 0 9.4 9.4Z"/></svg>
-      </button>
     </div>
+    <nav class="quick" aria-label="홈페이지 바로가기">
+      <a href="https://tarrypotter.github.io/sejongworld/#/worship" target="_blank" rel="noopener" data-track="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 2"/></svg>예배 시간</a>
+      <a href="https://tarrypotter.github.io/sejongworld/#/word" target="_blank" rel="noopener" data-track="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.6" y="3.4" width="6.8" height="11" rx="3.4"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0M12 17.8v2.8"/></svg>설교</a>
+      <a href="https://tarrypotter.github.io/sejongworld/#/bulletin" target="_blank" rel="noopener" data-track="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 3.6h11.2v16.8H6.4z"/><path d="M9.2 8h5.6M9.2 11.6h5.6M9.2 15.2h3.4"/></svg>주보</a>
+      <a href="https://tarrypotter.github.io/sejongworld/#/campus" target="_blank" rel="noopener" data-track="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.4-5.6-6.4-11a6.4 6.4 0 0 1 12.8 0c0 5.4-6.4 11-6.4 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>오시는 길</a>
+    </nav>
+  </section>
 
-    <p class="lead">교회 홈페이지와 설교·큐티, 카페 주문, 실 예약, 말씀 암송, 3층 공간 둘러보기까지. 필요한 앱을 눌러 바로 열립니다.</p>
-    <div class="meta">
-      <span>앱 <b>8</b>개</span><i></i>
-      <span>교회 <b>1</b></span><i></i>
-      <span>말씀·큐티 <b>4</b></span><i></i>
-      <span>생활·공간 <b>3</b></span>
-    </div>
-  </header>
+  <!-- 아이콘 런처 -->
+  <section aria-labelledby="launch-h">
+    <div class="sect-h"><h2 id="launch-h">바로 열기</h2><span class="hint" id="launchHint">누르면 바로 열려요</span></div>
+    <div class="launcher" id="launcher" role="list"></div>
+  </section>
 
-  <nav class="filters" id="filters" aria-label="앱 분류">
+  <!-- 찾기와 분류 -->
+  <div class="tools" id="tools">
+    <label class="field" id="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="m20 20-4.2-4.2"/></svg>
+      <span class="sr">앱 이름이나 기능으로 찾기</span>
+      <input id="q" type="search" placeholder="앱 이름이나 기능으로 찾기 (예: 큐티, 예약)" autocomplete="off" enterkeyhint="search">
+      <button class="clear" id="clearQ" type="button" aria-label="검색어 지우기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </label>
     <div class="pills" id="pills" role="group" aria-label="앱 분류 고르기">
       <span class="ind" id="ind" aria-hidden="true"></span>
       <button class="pill" type="button" data-cat="all" aria-pressed="true">전체 <span class="n">8</span></button>
@@ -404,93 +621,128 @@ footer b{color:var(--ink-2);font-weight:650}
       <button class="pill" type="button" data-cat="life" aria-pressed="false">생활·공간 <span class="n">3</span></button>
     </div>
     <p class="sr" aria-live="polite" id="live"></p>
-  </nav>
+  </div>
 
   <main id="apps">
     <section class="group" data-cat="church" aria-labelledby="g-church">
       <h2 class="grp" id="g-church">교회 안내</h2>
       <div class="cards">
-
-        <a class="card" style="--h:150" href="https://tarrypotter.github.io/sejongworld/#/home" target="_blank" rel="noopener">
-          <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M10.2 4.8h3.6"/><path d="M5 20.4V11.6L12 7l7 4.6v8.8"/><path d="M3.6 20.4h16.8"/><path d="M10 20.4v-4.2a2 2 0 0 1 4 0v4.2"/></svg></span>
-            <div class="card-top"><h3>세종월드교회 홈페이지</h3><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
-            <p class="desc">이번 주 예배 시간과 최근 설교, 주보, 부서 안내, 세 성전 오시는 길을 한곳에서 봅니다.</p>
-            <ul class="tags"><li>예배 시간</li><li>최근 설교</li><li>오시는 길</li></ul>
-        </a>
-
+        <article class="card wide church-card" style="--h:150" data-id="home" data-short="홈페이지">
+          <div class="card-head">
+            <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M10.2 4.8h3.6"/><path d="M5 20.4V11.6L12 7l7 4.6v8.8"/><path d="M3.6 20.4h16.8"/><path d="M10 20.4v-4.2a2 2 0 0 1 4 0v4.2"/></svg></span>
+            <div><h3><a href="https://tarrypotter.github.io/sejongworld/#/home" target="_blank" rel="noopener">세종월드교회 홈페이지</a></h3><p class="kicker">예배 · 설교 · 주보 · 오시는 길</p></div>
+            <button class="more" type="button" aria-label="세종월드교회 홈페이지 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+          </div>
+          <p class="desc">이번 주 예배 시간과 최근 설교, 주보, 부서 안내, 세종·대전·제주 세 성전 오시는 길을 한곳에서 봅니다.</p>
+          <ul class="tags"><li>예배 시간</li><li>최근 설교</li><li>주보</li><li>부서 안내</li><li>오시는 길</li></ul>
+          <div class="open-hint"><span>홈페이지</span><span class="go">열기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
+        </article>
       </div>
     </section>
 
     <section class="group" data-cat="word" aria-labelledby="g-word">
       <h2 class="grp" id="g-word">말씀과 큐티</h2>
       <div class="cards">
+        <article class="card" style="--h:158" data-id="multinote" data-short="멀티노트">
+          <div class="card-head">
+            <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.4C10.4 5.2 8.4 4.7 5.2 4.7v12.6c3.2 0 5.2.5 6.8 1.7 1.6-1.2 3.6-1.7 6.8-1.7V4.7c-3.2 0-5.2.5-6.8 1.7Z"/><path d="M12 6.4V19"/></svg></span>
+            <div><h3><a href="https://qt-life-sermon-20261109.web.app/" target="_blank" rel="noopener">세종월드교회 멀티노트</a></h3><p class="kicker">설교 보며 큐티 쓰기</p></div>
+            <button class="more" type="button" aria-label="세종월드교회 멀티노트 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+          </div>
+          <p class="desc">유튜브·음성 설교를 자막과 함께 보며 큐티를 씁니다. 부서별 큐티 제출과 PDF·이미지 저장까지.</p>
+          <ul class="tags"><li>설교 자막</li><li>부서 큐티</li><li>PDF 저장</li></ul>
+          <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><span>관리자 계정으로 로그인하면 설교 등록과 부서 큐티룸 화면이 앱 안에서 따로 열립니다.</span></p>
+          <div class="open-hint"><span>웹앱</span><span class="go">열기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
+        </article>
 
-        <a class="card" style="--h:158" href="https://qt-life-sermon-20261109.web.app/" target="_blank" rel="noopener">
-          <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.4C10.4 5.2 8.4 4.7 5.2 4.7v12.6c3.2 0 5.2.5 6.8 1.7 1.6-1.2 3.6-1.7 6.8-1.7V4.7c-3.2 0-5.2.5-6.8 1.7Z"/><path d="M12 6.4V19"/></svg></span>
-            <div class="card-top"><h3>세종월드교회 멀티노트</h3><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
-            <p class="desc">유튜브·음성 설교를 자막과 함께 보며 큐티를 씁니다. 부서별 큐티 제출과 PDF·이미지 저장까지.</p>
-            <ul class="tags"><li>설교 자막</li><li>부서 큐티</li><li>PDF 저장</li></ul>
-            <span class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><span>관리자 계정으로 로그인하면 설교 등록과 부서 큐티룸 화면이 앱 안에서 따로 열립니다.</span></span>
-        </a>
+        <article class="card" style="--h:188" data-id="qt" data-short="큐티노트">
+          <div class="card-head">
+            <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.6h7.4L19 8.2v12.2H7a1.6 1.6 0 0 1-1.6-1.6V5.2A1.6 1.6 0 0 1 7 3.6Z"/><path d="M14 3.6v4.8h4.8"/><path d="M9 12.6h6M9 16.2h3.6"/></svg></span>
+            <div><h3><a href="https://tarrypotter.github.io/QT/" target="_blank" rel="noopener">세종월드교회 큐티노트 ver2</a></h3><p class="kicker">로그인 없이 가볍게</p></div>
+            <button class="more" type="button" aria-label="세종월드교회 큐티노트 ver2 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+          </div>
+          <p class="desc">로그인 없이 이 기기에만 저장되는 가벼운 큐티노트. 멀티노트 설교 목록과 이어지고 백업 파일도 서로 호환됩니다.</p>
+          <ul class="tags"><li>로그인 없이</li><li>기기 저장</li><li>멀티노트 연동</li></ul>
+          <div class="open-hint"><span>웹앱</span><span class="go">열기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
+        </article>
 
-        <a class="card" style="--h:188" href="https://tarrypotter.github.io/QT/" target="_blank" rel="noopener">
-          <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.6h7.4L19 8.2v12.2H7a1.6 1.6 0 0 1-1.6-1.6V5.2A1.6 1.6 0 0 1 7 3.6Z"/><path d="M14 3.6v4.8h4.8"/><path d="M9 12.6h6M9 16.2h3.6"/></svg></span>
-            <div class="card-top"><h3>세종월드교회 큐티노트 ver2</h3><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
-            <p class="desc">로그인 없이 이 기기에만 저장되는 가벼운 큐티노트. 멀티노트 설교 목록과 이어지고 백업 파일도 서로 호환됩니다.</p>
-            <ul class="tags"><li>로그인 없이</li><li>기기 저장</li><li>멀티노트 연동</li></ul>
-        </a>
+        <article class="card" style="--h:268" data-id="recite" data-short="말씀 암송">
+          <div class="card-head">
+            <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10.1 7.6c-2.1 0-3.7 1.6-3.7 3.6 0 1.9 1.4 3.3 3.3 3.3 1.6 0 2.7-1 2.7-2.4 0-1.3-1-2.3-2.4-2.3-.5 0-.9.1-1.2.3.3-1 1.2-1.6 2.3-1.8.3 0 .4-.2.3-.4 0-.2-.7-.3-1.3-.3Z"/><path d="M17.5 7.6c-2.1 0-3.7 1.6-3.7 3.6 0 1.9 1.4 3.3 3.3 3.3 1.6 0 2.7-1 2.7-2.4 0-1.3-1-2.3-2.4-2.3-.5 0-.9.1-1.2.3.3-1 1.2-1.6 2.3-1.8.3 0 .4-.2.3-.4 0-.2-.7-.3-1.3-.3Z"/></svg></span>
+            <div><h3><a href="https://tarrypotter.github.io/recite/" target="_blank" rel="noopener">말씀 암송</a></h3><p class="kicker">한영 구절 4단계</p></div>
+            <button class="more" type="button" aria-label="말씀 암송 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+          </div>
+          <p class="desc">개역개정·NIV 한영 구절을 읽고 듣고, 빈칸 채우기와 타이핑을 거쳐 테스트까지 네 단계로 외웁니다.</p>
+          <ul class="tags"><li>한영 구절</li><li>4단계 학습</li><li>오프라인</li></ul>
+          <div class="open-hint"><span>웹앱</span><span class="go">열기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
+        </article>
 
-        <a class="card" style="--h:268" href="https://tarrypotter.github.io/recite/" target="_blank" rel="noopener">
-          <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10.1 7.6c-2.1 0-3.7 1.6-3.7 3.6 0 1.9 1.4 3.3 3.3 3.3 1.6 0 2.7-1 2.7-2.4 0-1.3-1-2.3-2.4-2.3-.5 0-.9.1-1.2.3.3-1 1.2-1.6 2.3-1.8.3 0 .4-.2.3-.4 0-.2-.7-.3-1.3-.3Z"/><path d="M17.5 7.6c-2.1 0-3.7 1.6-3.7 3.6 0 1.9 1.4 3.3 3.3 3.3 1.6 0 2.7-1 2.7-2.4 0-1.3-1-2.3-2.4-2.3-.5 0-.9.1-1.2.3.3-1 1.2-1.6 2.3-1.8.3 0 .4-.2.3-.4 0-.2-.7-.3-1.3-.3Z"/></svg></span>
-            <div class="card-top"><h3>말씀 암송</h3><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
-            <p class="desc">개역개정·NIV 한영 구절을 읽고 듣고, 빈칸 채우기와 타이핑을 거쳐 테스트까지 네 단계로 외웁니다.</p>
-            <ul class="tags"><li>한영 구절</li><li>4단계 학습</li><li>오프라인</li></ul>
-        </a>
-
-        <a class="card" style="--h:206" href="https://tarrypotter.github.io/BMA/" target="_blank" rel="noopener">
-          <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 6.9l1.5-1.5 1.5 1.5M4.6 12.4l1.5-1.5 1.5 1.5M4.6 17.9l1.5-1.5 1.5 1.5"/><path d="M10.6 6.9h8.8M10.6 12.4h8.8M10.6 17.9h8.8"/></svg></span>
-            <div class="card-top"><h3>말씀하루 · 60구절</h3><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
-            <p class="desc">60구절을 하루 한 구절씩, 문제 풀이로 되풀이하며 익히는 학습 앱입니다.</p>
-            <ul class="tags"><li>60구절</li><li>문제 풀이</li></ul>
-        </a>
-
+        <article class="card" style="--h:206" data-id="bma" data-short="말씀하루">
+          <div class="card-head">
+            <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 6.9l1.5-1.5 1.5 1.5M4.6 12.4l1.5-1.5 1.5 1.5M4.6 17.9l1.5-1.5 1.5 1.5"/><path d="M10.6 6.9h8.8M10.6 12.4h8.8M10.6 17.9h8.8"/></svg></span>
+            <div><h3><a href="https://tarrypotter.github.io/BMA/" target="_blank" rel="noopener">말씀하루 · 60구절</a></h3><p class="kicker">하루 한 구절</p></div>
+            <button class="more" type="button" aria-label="말씀하루 60구절 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+          </div>
+          <p class="desc">60구절을 하루 한 구절씩, 문제 풀이로 되풀이하며 익히는 학습 앱입니다.</p>
+          <ul class="tags"><li>60구절</li><li>문제 풀이</li></ul>
+          <div class="open-hint"><span>웹앱</span><span class="go">열기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
+        </article>
       </div>
     </section>
 
     <section class="group" data-cat="life" aria-labelledby="g-life">
       <h2 class="grp" id="g-life">생활과 공간</h2>
       <div class="cards">
+        <article class="card" style="--h:28" data-id="cafe" data-short="카페">
+          <div class="card-head">
+            <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 9.4h12.2v5.4a4.2 4.2 0 0 1-4.2 4.2H8.6a4.2 4.2 0 0 1-4.2-4.2Z"/><path d="M16.6 10.6h1.3a2.4 2.4 0 0 1 0 4.8h-1.3"/><path d="M4.4 21.2h12.2"/><path d="M8.4 6.2V4.4M12.4 6.2V4.4"/></svg></span>
+            <div><h3><a href="https://tarrypotter.github.io/cafe/" target="_blank" rel="noopener">세종월드교회 카페</a></h3><p class="kicker">미리 주문하고 바로 받기</p></div>
+            <button class="more" type="button" aria-label="세종월드교회 카페 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+          </div>
+          <p class="desc">폰으로 미리 주문하고 가게에서 바로 받습니다. 제조 완료·입금 확인 알림과 성전·재실 현황을 함께 봅니다.</p>
+          <ul class="tags"><li>미리 주문</li><li>실시간 알림</li><li>재실 현황</li></ul>
+          <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><span>카운터 태블릿용 키오스크 모드와, 2단계 PIN을 거쳐 열리는 사장님 화면(주문·결제·메뉴 관리)이 따로 있습니다.</span></p>
+          <div class="open-hint"><span>웹앱</span><span class="go">열기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
+        </article>
 
-        <a class="card" style="--h:32" href="https://tarrypotter.github.io/cafe/" target="_blank" rel="noopener">
-          <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 9.4h12.2v5.4a4.2 4.2 0 0 1-4.2 4.2H8.6a4.2 4.2 0 0 1-4.2-4.2Z"/><path d="M16.6 10.6h1.3a2.4 2.4 0 0 1 0 4.8h-1.3"/><path d="M4.4 21.2h12.2"/><path d="M8.4 6.2V4.4M12.4 6.2V4.4"/></svg></span>
-            <div class="card-top"><h3>세종월드교회 카페</h3><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
-            <p class="desc">폰으로 미리 주문하고 가게에서 바로 받습니다. 제조 완료·입금 확인 알림과 성전·재실 현황을 함께 봅니다.</p>
-            <ul class="tags"><li>미리 주문</li><li>실시간 알림</li><li>재실 현황</li></ul>
-            <span class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><span>카운터 태블릿용 키오스크 모드와, 2단계 PIN을 거쳐 열리는 사장님 화면(주문·결제·메뉴 관리)이 따로 있습니다.</span></span>
-        </a>
+        <article class="card" style="--h:224" data-id="room" data-short="실 예약">
+          <div class="card-head">
+            <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="5.4" width="16.4" height="14.8" rx="2.6"/><path d="M3.8 10.2h16.4M8.2 3.4v4M15.8 3.4v4"/><path d="M7.6 14h4.2"/></svg></span>
+            <div><h3><a href="https://sejong-room.joripspace.run/" target="_blank" rel="noopener">세종월드교회 실 예약</a></h3><p class="kicker">층별 타임라인으로 예약</p></div>
+            <button class="more" type="button" aria-label="세종월드교회 실 예약 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+          </div>
+          <p class="desc">세종 성전과 대전 자성성전의 모임 공간을 층별 타임라인으로 살펴보고, 비어 있는 시간에 예약을 신청합니다.</p>
+          <ul class="tags"><li>층별 타임라인</li><li>예약 신청</li><li>두 성전</li></ul>
+          <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><span>예약 승인·거절과 목양실 현황을 다루는 관리자 화면은 앱 안에서 따로 열립니다.</span></p>
+          <div class="open-hint"><span>웹앱</span><span class="go">열기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
+        </article>
 
-        <a class="card" style="--h:224" href="https://sejong-room.joripspace.run/" target="_blank" rel="noopener">
-          <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="5.4" width="16.4" height="14.8" rx="2.6"/><path d="M3.8 10.2h16.4M8.2 3.4v4M15.8 3.4v4"/><path d="M7.6 14h4.2"/></svg></span>
-            <div class="card-top"><h3>세종월드교회 실 예약</h3><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
-            <p class="desc">세종 성전과 대전 자성성전의 모임 공간을 층별 타임라인으로 살펴보고, 비어 있는 시간에 예약을 신청합니다.</p>
-            <ul class="tags"><li>층별 타임라인</li><li>예약 신청</li><li>두 성전</li></ul>
-            <span class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><span>예약 승인·거절과 목양실 현황을 다루는 관리자 화면은 앱 안에서 따로 열립니다.</span></span>
-        </a>
-
-        <a class="card" style="--h:8" href="https://tarrypotter.github.io/DJSC3F/" target="_blank" rel="noopener">
-          <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l7.6 4.3v8.2L12 20.4l-7.6-4.3V7.9z"/><path d="M12 3.6v16.8M4.4 7.9l7.6 4.3 7.6-4.3"/></svg></span>
-            <div class="card-top"><h3>대전 자성교회 3층 3D 체험</h3><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
-            <p class="desc">카페·식당·복도·계단·엘리베이터까지 3층 공간을 직접 걸어 다니며 익혀 두는 3D 웹 체험입니다.</p>
-            <ul class="tags"><li>3D 공간</li><li>걸어 보기</li><li>모바일 지원</li></ul>
-        </a>
-
+        <article class="card" style="--h:8" data-id="3d" data-short="3층 3D">
+          <div class="card-head">
+            <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l7.6 4.3v8.2L12 20.4l-7.6-4.3V7.9z"/><path d="M12 3.6v16.8M4.4 7.9l7.6 4.3 7.6-4.3"/></svg></span>
+            <div><h3><a href="https://tarrypotter.github.io/DJSC3F/" target="_blank" rel="noopener">대전 자성교회 3층 3D 체험</a></h3><p class="kicker">걸어 다니며 둘러보기</p></div>
+            <button class="more" type="button" aria-label="대전 자성교회 3층 3D 체험 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+          </div>
+          <p class="desc">카페·식당·복도·계단·엘리베이터까지 3층 공간을 직접 걸어 다니며 익혀 두는 3D 웹 체험입니다.</p>
+          <ul class="tags"><li>3D 공간</li><li>걸어 보기</li><li>모바일 지원</li></ul>
+          <div class="open-hint"><span>웹 체험</span><span class="go">열기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
+        </article>
       </div>
     </section>
+
+    <div class="empty" id="empty" role="status">
+      <div class="em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="m20 20-4.2-4.2M8.6 11h4.8"/></svg></div>
+      <h3>찾는 앱이 없어요</h3>
+      <p id="emptyMsg">다른 말로 찾아보거나, 전체 목록을 보세요.</p>
+      <button class="btn2" type="button" id="resetBtn">전체 목록 보기</button>
+    </div>
   </main>
 
   <section class="install" id="install" aria-labelledby="install-h">
-    <h2 id="install-h">홈 화면에 두고 쓰기</h2>
-    <p class="sub">앱처럼 주소창 없이 열리고, 한 번 열어 두면 전파가 약해도 바로 뜹니다.</p>
+    <div class="head">
+      <h2 id="install-h">홈 화면에 두고 쓰기</h2>
+      <p class="sub">앱처럼 주소창 없이 열리고, 한 번 열어 두면 전파가 약해도 바로 뜹니다.</p>
+    </div>
     <ol class="steps" id="stepsIOS" hidden>
       <li><span>사파리에서 이 페이지를 엽니다.</span></li>
       <li><span>아래쪽 <b>공유</b> 버튼을 누릅니다.</span></li>
@@ -512,145 +764,393 @@ footer b{color:var(--ink-2);font-weight:650}
       </p>
       <p class="platform" id="platformHint">아이폰은 사파리, 안드로이드는 크롬에서 추가할 수 있어요.</p>
     </div>
+    <div class="phone" aria-hidden="true"><div class="grid"><span></span><span></span><span></span><span></span><span class="me"></span><span></span><span></span><span></span><span></span></div></div>
   </section>
 
   <footer>
     <p><b>세종월드교회</b> · 2026</p>
     <p>운영진용 화면(설교 등록·주문 관리·예약 승인)은 각 앱 안에서 따로 열립니다.</p>
+    <p><a href="https://www.youtube.com/@poongyo_church" target="_blank" rel="noopener">교회 유튜브</a></p>
   </footer>
 </div>
 
+<!-- 휴대폰 아래 독 -->
+<nav class="dock" id="dock" aria-label="빠른 메뉴">
+  <button type="button" data-act="top" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 19Z"/><path d="M9.6 20.4v-5.6h4.8v5.6"/></svg>처음</button>
+  <button type="button" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="m20 20-4.2-4.2"/></svg>찾기</button>
+  <button type="button" data-act="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M10.2 4.8h3.6"/><path d="M5 20.4V11.6L12 7l7 4.6v8.8"/><path d="M10 20.4v-4.2a2 2 0 0 1 4 0v4.2"/></svg>홈페이지</button>
+  <button type="button" data-act="install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.6"/><path d="M10.6 18h2.8"/></svg>홈에 추가</button>
+</nav>
+
+<!-- ⋯ 시트 -->
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" aria-hidden="true">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sh-top"><span class="badge" id="shBadge" aria-hidden="true"></span><div><h3 id="shTitle"></h3><p id="shUrl"></p></div></div>
+  <p class="sh-desc" id="shDesc"></p>
+  <ul class="tags" id="shTags"></ul>
+  <div class="sh-acts">
+    <a class="btn" id="shOpen" href="#" target="_blank" rel="noopener"><span id="shOpenTxt">앱 열기</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></a>
+    <button class="btn2" type="button" id="shCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.6" y="8.6" width="11.4" height="11.4" rx="2.4"/><path d="M15.4 8.6V6.4A2.4 2.4 0 0 0 13 4H6.4A2.4 2.4 0 0 0 4 6.4V13a2.4 2.4 0 0 0 2.4 2.4h2.2"/></svg>링크 복사</button>
+    <button class="btn2" type="button" id="shShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M8 7.4l4-3.9 4 3.9"/><path d="M6.5 11H5.8A1.8 1.8 0 0 0 4 12.8v6.4A1.8 1.8 0 0 0 5.8 21h12.4a1.8 1.8 0 0 0 1.8-1.8v-6.4a1.8 1.8 0 0 0-1.8-1.8h-.7"/></svg>공유</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 (function(){
-  /* ── 화면 밝기 ─────────────────────────── */
   var root = document.documentElement;
-  var tc = document.getElementById('themeColor');
-  var themeBtn = document.getElementById('themeBtn');
-  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var HOME = 'https://tarrypotter.github.io/sejongworld/#/home';
+  function $(id){ return document.getElementById(id); }
+  function buzz(ms){ try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
 
-  function current(){
-    return root.dataset.theme || (mq.matches ? 'dark' : 'light');
-  }
+  /* ── 화면 밝기 ─────────────────────────── */
+  var tc = $('themeColor'), themeBtn = $('themeBtn');
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
   function paint(){
-    var dark = current() === 'dark';
+    var dark = root.dataset.theme === 'dark';
     tc.setAttribute('content', dark ? '#0A110D' : '#F4F1E9');
     themeBtn.setAttribute('aria-label', dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기');
     themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
   }
-  themeBtn.addEventListener('click', function(){
-    var next = current() === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try { localStorage.setItem('sejong-theme', next); } catch (e) {}
-    paint();
-  });
-  mq.addEventListener('change', paint);
+  function setTheme(t, save){
+    var go = function(){ root.dataset.theme = t; paint(); };
+    if (document.startViewTransition && !reduce) document.startViewTransition(go); else go();
+    if (save) { try { localStorage.setItem('sejong-theme', t); } catch (e) {} delete root.dataset.auto; }
+  }
+  themeBtn.addEventListener('click', function(){ buzz(); setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true); });
+  mq.addEventListener('change', function(e){ if (root.dataset.auto) setTheme(e.matches ? 'dark' : 'light', false); });
   paint();
 
-  /* ── 분류 거르기 ───────────────────────── */
-  var pills = document.getElementById('pills');
-  var ind = document.getElementById('ind');
+  /* ── 뒤로 가기: 들어온 곳으로, 없으면 교회 홈페이지로 ─── */
+  var backBtn = $('backBtn');
+  var ref = '';
+  try { var ru = new URL(document.referrer); if (/^https?:$/.test(ru.protocol) && ru.href.split('#')[0] !== location.href.split('#')[0]) ref = ru.href; } catch (e) {}
+  backBtn.hidden = false;
+  backBtn.addEventListener('click', function(){
+    buzz(6);
+    if (history.length > 1) {
+      var left = false;
+      window.addEventListener('pagehide', function(){ left = true; }, {once: true});
+      history.back();
+      setTimeout(function(){ if (!left && !document.hidden) location.href = ref || HOME; }, 500);
+    } else {
+      location.href = ref || HOME;
+    }
+  });
+
+  /* ── 인사와 날짜 ───────────────────────── */
+  var now = new Date(), h = now.getHours();
+  var days = ['일','월','화','수','목','금','토'];
+  $('today').textContent = (now.getMonth()+1) + '월 ' + now.getDate() + '일 ' + (now.getDay() === 0 ? '주일' : days[now.getDay()] + '요일');
+  $('greet').textContent = h < 5 ? '평안한 밤 보내세요.' : h < 11 ? '좋은 아침이에요.' : h < 17 ? '좋은 오후예요.' : h < 21 ? '좋은 저녁이에요.' : '평안한 밤 보내세요.';
+
+  /* ── 앱 목록 읽기 ──────────────────────── */
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var apps = cards.map(function(c, i){
+    var a = c.querySelector('h3 a');
+    return {
+      el: c, i: i, id: c.dataset.id, short: c.dataset.short,
+      cat: c.closest('.group').dataset.cat,
+      title: a.textContent.trim(), href: a.href,
+      h: (c.style.getPropertyValue('--h') || '158').trim(),
+      icon: c.querySelector('.badge').innerHTML,
+      desc: c.querySelector('.desc').textContent.trim(),
+      kicker: (c.querySelector('.kicker') || {}).textContent || '',
+      tags: [].map.call(c.querySelectorAll('.tags li'), function(li){ return li.textContent.trim(); }),
+      note: (c.querySelector('.note span') || {}).textContent || ''
+    };
+  });
+  var byId = {}; apps.forEach(function(a){ byId[a.id] = a; });
+
+  /* ── 자주 연 앱 (이 기기에만 저장) ─────── */
+  var KEY = 'sejong-opens';
+  var opens = {};
+  try { opens = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { opens = {}; }
+  function track(id){
+    if (!byId[id]) return;
+    opens[id] = (opens[id] || 0) + 1;
+    try { localStorage.setItem(KEY, JSON.stringify(opens)); } catch (e) {}
+    buzz(10);
+  }
+
+  /* ── 런처 ─────────────────────────────── */
+  var launcher = $('launcher'), firstRender = true;
+  function renderLauncher(){
+    var list = apps.slice().sort(function(a, b){ return (opens[b.id] || 0) - (opens[a.id] || 0) || a.i - b.i; });
+    var used = list.some(function(a){ return opens[a.id]; });
+    var top = used && opens[list[0].id] > 1 ? list[0].id : null;
+    $('launchHint').textContent = used ? '자주 연 앱이 앞에 와요' : '누르면 바로 열려요';
+    var frag = document.createDocumentFragment();
+    list.forEach(function(a){
+      var el = document.createElement('a');
+      el.className = 'app' + (a.cat === 'church' ? ' church' : '');
+      el.href = a.href; el.target = '_blank'; el.rel = 'noopener';
+      el.setAttribute('role', 'listitem');
+      el.setAttribute('aria-label', a.title + ' 열기');
+      el.dataset.track = a.id;
+      el.innerHTML = '<span class="ic" style="--h:' + a.h + '">' + a.icon + (a.id === top ? '<span class="dot"></span>' : '') + '</span><span></span>';
+      el.lastChild.textContent = a.short;
+      frag.appendChild(el);
+    });
+    launcher.innerHTML = '';
+    launcher.appendChild(frag);
+    if (!firstRender) launcher.classList.add('again');
+    firstRender = false;
+  }
+  renderLauncher();
+
+  /* 열 때마다 기록 (카드·런처·대표 타일) */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[href]');
+    if (!a) return;
+    var card = a.closest('.card');
+    var id = a.dataset.track || (card && card.dataset.id) || (a.id === 'shOpen' && a.dataset.id);
+    if (id) { track(id); setTimeout(renderLauncher, 600); }
+  });
+
+  /* ── 찾기 + 분류 ───────────────────────── */
+  var q = $('q'), field = $('field'), pills = $('pills'), ind = $('ind'), live = $('live'), empty = $('empty');
   var btns = [].slice.call(pills.querySelectorAll('.pill'));
   var groups = [].slice.call(document.querySelectorAll('.group'));
-  var live = document.getElementById('live');
-  var active = 'all';
+  var active = 'all', term = '';
+  var names = {all:'전체', church:'교회 홈페이지', word:'말씀 큐티', life:'생활 공간'};
 
+  function norm(s){ return (s || '').toLowerCase().replace(/[\s·.,]+/g, ''); }
   function moveInd(){
     var b = pills.querySelector('.pill[aria-pressed="true"]');
     if (!b) return;
     ind.style.width = b.offsetWidth + 'px';
     ind.style.transform = 'translateX(' + b.offsetLeft + 'px)';
   }
-  function apply(cat, announce){
-    active = cat;
-    btns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.cat === cat ? 'true' : 'false'); });
-    groups.forEach(function(g){
-      g.hidden = cat !== 'all' && g.dataset.cat !== cat;
-      var h = g.querySelector('.grp');
-      if (h) h.hidden = cat !== 'all';
+  function mark(el, text, t){
+    el.textContent = text;
+    if (!t) return;
+    var k = text.toLowerCase().indexOf(t.toLowerCase());
+    if (k < 0) return;
+    el.textContent = '';
+    el.appendChild(document.createTextNode(text.slice(0, k)));
+    var m = document.createElement('mark'); m.className = 'match'; m.textContent = text.slice(k, k + t.length);
+    el.appendChild(m);
+    el.appendChild(document.createTextNode(text.slice(k + t.length)));
+  }
+  function apply(announce){
+    var t = term.trim(), nt = norm(t), shown = 0;
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.cat === active ? 'true' : 'false'); });
+    apps.forEach(function(a){
+      var hay = norm([a.title, a.short, a.desc, a.kicker, a.tags.join(' '), a.note, names[a.cat]].join(' '));
+      var ok = (active === 'all' || a.cat === active) && (!nt || hay.indexOf(nt) >= 0);
+      a.el.hidden = !ok;
+      if (ok) shown++;
+      mark(a.el.querySelector('h3 a'), a.title, t);
     });
+    groups.forEach(function(g){
+      var any = [].some.call(g.querySelectorAll('.card'), function(c){ return !c.hidden; });
+      g.hidden = !any;
+      var hh = g.querySelector('.grp'); if (hh) hh.hidden = active !== 'all';
+    });
+    empty.classList.toggle('on', shown === 0);
+    if (shown === 0) $('emptyMsg').textContent = t ? '‘' + t + '’에 맞는 앱이 없어요. 다른 말로 찾아보거나 전체 목록을 보세요.' : '이 분류에는 아직 앱이 없어요.';
+    field.classList.toggle('has', !!t);
     moveInd();
-    if (announce) live.textContent = cat === 'all' ? '앱 8개를 모두 보여 줍니다.' : cat === 'church' ? '교회 홈페이지를 보여 줍니다.' : (cat === 'word' ? '말씀·큐티 앱 4개를 보여 줍니다.' : '생활·공간 앱 3개를 보여 줍니다.');
+    if (announce) live.textContent = shown ? '앱 ' + shown + '개를 보여 줍니다.' : '찾는 앱이 없습니다.';
+  }
+  function withVT(fn){ if (document.startViewTransition && !reduce) document.startViewTransition(fn); else fn(); }
+  function toList(){
+    var top = $('tools').getBoundingClientRect().top + window.scrollY - $('bar').offsetHeight;
+    if (Math.abs(window.scrollY - top) > 4 && window.scrollY < top) window.scrollTo({top: top, behavior: reduce ? 'auto' : 'smooth'});
   }
   btns.forEach(function(b){
     b.addEventListener('click', function(){
       if (b.dataset.cat === active) return;
-      var apps = document.getElementById('apps');
-      var top = apps.getBoundingClientRect().top;
-      if (top < 56) {
-        var y = window.scrollY + top - 62;
-        window.scrollTo({top: y < 0 ? 0 : y, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-      }
-      if (document.startViewTransition) {
-        document.startViewTransition(function(){ apply(b.dataset.cat, true); });
-      } else {
-        apply(b.dataset.cat, true);
-      }
+      buzz(6);
+      active = b.dataset.cat;
+      b.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth'});
+      toList();
+      withVT(function(){ apply(true); });
     });
+  });
+  var timer = null;
+  q.addEventListener('input', function(){
+    clearTimeout(timer);
+    timer = setTimeout(function(){ term = q.value; apply(true); }, 80);
+  });
+  q.addEventListener('focus', toList);
+  q.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { q.value = ''; term = ''; apply(true); q.blur(); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      var first = apps.filter(function(a){ return !a.el.hidden; })[0];
+      if (first && term.trim()) { track(first.id); window.open(first.href, '_blank', 'noopener'); }
+      q.blur();
+    }
+  });
+  $('clearQ').addEventListener('click', function(e){ e.preventDefault(); q.value = ''; term = ''; apply(true); q.focus(); });
+  $('resetBtn').addEventListener('click', function(){ q.value = ''; term = ''; active = 'all'; withVT(function(){ apply(true); }); });
+  function focusSearch(){ toList(); setTimeout(function(){ q.focus({preventScroll:true}); }, reduce ? 0 : 340); }
+  $('searchBtn').addEventListener('click', focusSearch);
+  document.addEventListener('keydown', function(e){
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !/input|textarea/i.test(tag)) { e.preventDefault(); focusSearch(); }
   });
   window.addEventListener('resize', moveInd);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd);
-  apply('all', false);
+  apply(false);
 
-  /* ── 스크롤에 붙는 거르개 ──────────────── */
-  var filters = document.getElementById('filters');
+  /* ── 붙는 상단 바와 찾기 줄, 아래 독 ───── */
+  var bar = $('bar'), tools = $('tools'), dock = $('dock'), lastY = window.scrollY, ticking = false;
   function onScroll(){
-    var stuck = filters.getBoundingClientRect().top <= 1;
-    filters.classList.toggle('stuck', stuck);
+    ticking = false;
+    var y = window.scrollY;
+    bar.classList.toggle('scrolled', y > 8);
+    tools.classList.toggle('stuck', tools.getBoundingClientRect().top <= bar.offsetHeight + 1);
+    if (y > lastY + 6 && y > 320 && document.activeElement !== q) dock.classList.add('away');
+    else if (y < lastY - 6 || y < 320) dock.classList.remove('away');
+    lastY = y;
+    var tb = dock.querySelector('[data-act="top"]'); if (tb) tb.classList.toggle('on', y < 200);
   }
-  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
   onScroll();
 
-  /* ── 홈 화면에 추가 ────────────────────── */
-  var stepsIOS = document.getElementById('stepsIOS');
-  var stepsOther = document.getElementById('stepsOther');
-  var installBtn = document.getElementById('installBtn');
-  var installState = document.getElementById('installState');
-  var platformHint = document.getElementById('platformHint');
-  var apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  /* ── 손끝을 따라오는 빛 (마우스만) ─────── */
+  if (window.matchMedia('(hover:hover)').matches && !reduce) {
+    cards.forEach(function(c){
+      c.addEventListener('pointermove', function(e){
+        var r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
 
+  /* ── 알림 ─────────────────────────────── */
+  var toastEl = $('toast'), toastT = null;
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(function(){ toastEl.classList.remove('on'); }, 2000);
+  }
+  function copy(text){
+    var done = function(){ toast('링크를 복사했어요'); buzz(12); };
+    function fallback(){
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('복사하지 못했어요'); }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+  function share(title, url){
+    if (navigator.share) navigator.share({title: title, url: url}).catch(function(){});
+    else copy(url);
+  }
+  $('shareBtn').addEventListener('click', function(){ share('세종월드교회 앱 모음', location.href.split('#')[0]); });
+
+  /* ── ⋯ 시트 ───────────────────────────── */
+  var sheet = $('sheet'), scrim = $('scrim'), cur = null, lastFocus = null;
+  function openSheet(a){
+    cur = a; lastFocus = document.activeElement;
+    var b = $('shBadge'); b.innerHTML = a.icon; b.style.setProperty('--h', a.h);
+    b.style.background = a.cat === 'church' ? 'linear-gradient(155deg,#2A6A4F,#123324)' : '';
+    $('shTitle').textContent = a.title;
+    $('shUrl').textContent = a.href.replace(/^https?:\/\//, '').replace(/\/(#\/home)?$/, '');
+    $('shDesc').textContent = a.desc + (a.note ? ' ' + a.note : '');
+    var tags = $('shTags'); tags.innerHTML = '';
+    tags.style.setProperty('--h', a.h);
+    a.tags.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; tags.appendChild(li); });
+    var o = $('shOpen'); o.href = a.href; o.dataset.id = a.id;
+    $('shOpenTxt').textContent = a.cat === 'church' ? '홈페이지 열기' : '앱 열기';
+    sheet.setAttribute('aria-hidden', 'false');
+    sheet.classList.add('on'); scrim.classList.add('on');
+    document.body.style.overflow = 'hidden';
+    history.pushState({sheet: 1}, '');
+    buzz(8);
+    setTimeout(function(){ o.focus({preventScroll:true}); }, 60);
+  }
+  function closeSheet(fromPop){
+    if (!sheet.classList.contains('on')) return;
+    sheet.classList.remove('on'); scrim.classList.remove('on');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (!fromPop && history.state && history.state.sheet) history.back();
+    if (lastFocus) lastFocus.focus({preventScroll:true});
+  }
+  cards.forEach(function(c){
+    c.querySelector('.more').addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openSheet(byId[c.dataset.id]); });
+  });
+  scrim.addEventListener('click', function(){ closeSheet(false); });
+  window.addEventListener('popstate', function(){ closeSheet(true); });
+  document.addEventListener('keydown', function(e){
+    if (!sheet.classList.contains('on')) return;
+    if (e.key === 'Escape') closeSheet(false);
+    if (e.key === 'Tab') {
+      var f = [].slice.call(sheet.querySelectorAll('a[href],button')); var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  $('shCopy').addEventListener('click', function(){ if (cur) copy(cur.href); });
+  $('shShare').addEventListener('click', function(){ if (cur) share(cur.title, cur.href); });
+  $('shOpen').addEventListener('click', function(){ setTimeout(function(){ closeSheet(false); }, 150); });
+  /* 시트를 아래로 끌어 닫기 (휴대폰) */
+  (function(){
+    var y0 = null, dy = 0;
+    sheet.addEventListener('touchstart', function(e){ if (window.innerWidth >= 720) return; y0 = e.touches[0].clientY; dy = 0; sheet.style.transition = 'none'; }, {passive:true});
+    sheet.addEventListener('touchmove', function(e){ if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); sheet.style.transform = 'translateY(' + dy + 'px)'; }, {passive:true});
+    sheet.addEventListener('touchend', function(){ if (y0 === null) return; sheet.style.transition = ''; sheet.style.transform = ''; if (dy > 90) closeSheet(false); y0 = null; });
+  })();
+
+  /* ── 아래 독 ──────────────────────────── */
+  dock.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    buzz(6);
+    var act = b.dataset.act;
+    if (act === 'top') window.scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'});
+    if (act === 'search') focusSearch();
+    if (act === 'home') { track('home'); window.open(HOME, '_blank', 'noopener'); }
+    if (act === 'install') $('install').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
+  });
+
+  /* ── 인터넷 연결 ───────────────────────── */
+  var off = $('offline');
+  function net(){ off.classList.toggle('on', navigator.onLine === false); }
+  window.addEventListener('online', function(){ net(); toast('다시 연결됐어요'); });
+  window.addEventListener('offline', net);
+  net();
+
+  /* ── 홈 화면에 추가 ────────────────────── */
+  var stepsIOS = $('stepsIOS'), stepsOther = $('stepsOther'), installBtn = $('installBtn'), installState = $('installState'), platformHint = $('platformHint');
+  var apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = root.classList.contains('is-app');
   if (standalone) {
-    installState.hidden = false;
-    platformHint.hidden = true;
+    installState.hidden = false; platformHint.hidden = true;
+    var ib = dock.querySelector('[data-act="install"]'); if (ib) ib.remove();
   } else {
     if (apple) { stepsIOS.hidden = false; platformHint.textContent = '아이폰은 사파리 공유 버튼에서 추가할 수 있어요.'; }
     else { stepsOther.hidden = false; platformHint.textContent = '안드로이드·PC는 크롬 메뉴에서 설치할 수 있어요.'; }
   }
-
   var deferred = null;
-  window.addEventListener('beforeinstallprompt', function(e){
-    e.preventDefault();
-    deferred = e;
-    if (!standalone) { installBtn.hidden = false; }
-  });
+  function installed(){
+    installBtn.hidden = true; installState.hidden = false;
+    installState.querySelector('span').textContent = '설치했어요. 홈 화면에서 열어 보세요.';
+    stepsIOS.hidden = true; stepsOther.hidden = true; platformHint.hidden = true;
+  }
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; if (!standalone) installBtn.hidden = false; });
   installBtn.addEventListener('click', function(){
     if (!deferred) return;
     deferred.prompt();
-    deferred.userChoice.then(function(res){
-      if (res && res.outcome === 'accepted') {
-        installBtn.hidden = true;
-        installState.hidden = false;
-        stepsIOS.hidden = true; stepsOther.hidden = true;
-        installState.querySelector('span').textContent = '설치했어요. 홈 화면에서 열어 보세요.';
-      }
-      deferred = null;
-    }).catch(function(){});
+    deferred.userChoice.then(function(res){ if (res && res.outcome === 'accepted') installed(); deferred = null; }).catch(function(){});
   });
-  window.addEventListener('appinstalled', function(){
-    installBtn.hidden = true;
-    installState.hidden = false;
-    installState.querySelector('span').textContent = '설치했어요. 홈 화면에서 열어 보세요.';
-    stepsIOS.hidden = true; stepsOther.hidden = true;
-    platformHint.hidden = true;
-  });
+  window.addEventListener('appinstalled', installed);
 
-  /* ── 서비스 워커: 새 버전은 알림 없이 조용히 바로 적용 ────── */
+  /* ── 서비스 워커: 새 버전은 조용히 바로 적용 ── */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
       navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'}).then(function(reg){
-        document.addEventListener('visibilitychange', function(){
-          if (document.visibilityState === 'visible') reg.update().catch(function(){});
-        });
+        document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') reg.update().catch(function(){}); });
       }).catch(function(){});
     });
   }
