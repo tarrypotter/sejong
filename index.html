@@ -507,9 +507,10 @@ footer a{text-decoration:underline;text-underline-offset:3px;text-decoration-col
   display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:20px;
   background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-dock);
   -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
-  transform:translateY(140%);opacity:0;transition:transform .45s var(--spring),opacity .3s;pointer-events:none;
+  transform:translateY(140%);opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .45s var(--spring),opacity .3s,visibility 0s linear .45s;
 }
-.nudge.on{transform:none;opacity:1;pointer-events:auto}
+.nudge.on{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .45s var(--spring),opacity .3s,visibility 0s}
 @media (max-width:719px){.nudge{bottom:calc(86px + env(safe-area-inset-bottom,0px))}}
 .nudge img{width:44px;height:44px;border-radius:12px;flex:none;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)}
 .nudge .t{flex:1;min-width:0;font-size:13px;line-height:1.45;color:var(--ink-2);word-break:keep-all}
