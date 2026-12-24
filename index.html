@@ -133,7 +133,12 @@ button{cursor:pointer}
 .mark svg{width:21px;height:21px;color:#F2EDDF}
 .brand b{display:block;font-size:15px;font-weight:780;letter-spacing:-.025em;line-height:1.2;white-space:nowrap}
 .brand small{display:block;font-size:11.5px;font-weight:600;color:var(--ink-3);line-height:1.3}
-.bar-title{display:none;font-size:16px;font-weight:780;letter-spacing:-.025em}
+/* 큰 제목이 접히면 상단 바 가운데에 작은 제목 */
+.bar-title{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--bar-h) / 2);transform:translate(-50%,-30%);opacity:0;pointer-events:none;
+  font-size:16px;font-weight:780;letter-spacing:-.025em;white-space:nowrap;transition:opacity .2s,transform .3s var(--spring)}
+.bar.titled .bar-title{opacity:1;transform:translate(-50%,-50%)}
+@media (max-width:719px){.bar.titled .brand span:last-child{opacity:0;transition:opacity .2s}}
+@media (min-width:720px){.bar-title{display:none}}
 .ibtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink-2);
   box-shadow:var(--shadow-s);transition:transform .2s var(--spring),color .2s,background .2s}
 .ibtn:hover{color:var(--ink)}
@@ -279,6 +284,8 @@ button{cursor:pointer}
 .pill .n{font-size:11px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .pill[aria-pressed="true"] .n{color:var(--pine);opacity:.8}
 @media (min-width:900px){.pills{margin-left:auto}}
+.tools .pills{flex:1 1 auto;min-width:0}
+@media (min-width:900px){.tools .pills{flex:0 1 auto}}
 
 /* ── 앱 카드 ─────────────────────────────── */
 .list{margin:14px 0 0}
@@ -397,8 +404,10 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
 .tabbar a svg{width:23px;height:23px;transition:transform .3s var(--spring)}
 .tabbar a[aria-current="page"]{color:var(--pine)}
 .tabbar a[aria-current="page"] svg{transform:translateY(-1px) scale(1.06)}
-.tabbar .pip{position:absolute;inset:0;border-radius:20px;background:color-mix(in srgb,var(--pine) 11%,transparent);opacity:0;transform:scale(.8);transition:opacity .25s,transform .35s var(--spring)}
-.tabbar a[aria-current="page"] .pip{opacity:1;transform:none}
+.tabbar .pip{display:none}
+.tabbar .slide{position:absolute;top:6px;left:0;height:calc(100% - 12px);border-radius:20px;background:color-mix(in srgb,var(--pine) 12%,transparent);
+  transition:transform .42s var(--spring),width .42s var(--spring);pointer-events:none}
+
 .tabbar .cnt,.toptabs .cnt{min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--gold);color:#fff;font-size:10.5px;font-weight:800;display:inline-grid;place-items:center}
 .tabbar .cnt{position:absolute;top:7px;left:calc(50% + 6px)}
 .cnt[hidden]{display:none!important}
@@ -464,6 +473,51 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
 .springboard.first .app:nth-child(2){animation-delay:.03s}.springboard.first .app:nth-child(3){animation-delay:.06s}.springboard.first .app:nth-child(4){animation-delay:.09s}
 .springboard.first .app:nth-child(5){animation-delay:.12s}.springboard.first .app:nth-child(6){animation-delay:.15s}.springboard.first .app:nth-child(7){animation-delay:.18s}.springboard.first .app:nth-child(8){animation-delay:.21s}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
+/* 탭을 옮길 때 방향 따라 미끄러지기 */
+html.vt-fwd::view-transition-old(root){animation:.32s var(--spring) both vtOutL}
+html.vt-fwd::view-transition-new(root){animation:.32s var(--spring) both vtInR}
+html.vt-back::view-transition-old(root){animation:.32s var(--spring) both vtOutR}
+html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
+@keyframes vtOutL{to{opacity:0;transform:translateX(-28px)}}
+@keyframes vtInR{from{opacity:0;transform:translateX(28px)}}
+@keyframes vtOutR{to{opacity:0;transform:translateX(28px)}}
+@keyframes vtInL{from{opacity:0;transform:translateX(-28px)}}
+.tabbar,.bar{view-transition-name:none}
+
+/* 누를 때 번지는 물결 */
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.16;transform:scale(0);animation:ripple .55s ease-out forwards}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.row,.widget,.set-row,.fake-search,.btn2{overflow:hidden}
+.btn2,.fake-search,.set-row{position:relative}
+
+/* 앱이 커지며 열리는 효과 */
+.launch{position:fixed;z-index:150;border-radius:19px;pointer-events:none;display:grid;place-items:center;color:#fff;
+  transition:all .42s cubic-bezier(.2,.8,.2,1)}
+.launch svg{width:28px;height:28px;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.launch.big{border-radius:0}
+.launch.big svg{transform:scale(2.2);opacity:.0}
+.launch.fade{opacity:0;transition:opacity .3s}
+
+/* 전체 앱: 앱스토어식 목록 보기 */
+.viewseg{display:flex;gap:2px;padding:4px;border-radius:12px;background:var(--seg);flex:none}
+.viewseg button{width:38px;height:32px;border:0;border-radius:9px;background:none;color:var(--ink-3);display:grid;place-items:center}
+.viewseg button svg{width:17px;height:17px}
+.viewseg button[aria-pressed="true"]{background:var(--seg-on);color:var(--ink);box-shadow:var(--shadow-s)}
+.getbtn{display:none;position:relative;z-index:2;align-self:center;height:32px;padding:0 15px;border-radius:999px;background:var(--seg);color:var(--pine);
+  font-size:13px;font-weight:780;align-items:center;transition:transform .18s var(--spring),background .2s}
+.getbtn:active{transform:scale(.92)}
+.list.compact .cards{grid-template-columns:1fr;gap:0;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-s);overflow:hidden}
+@media (min-width:720px){.list.compact .cards{grid-template-columns:1fr 1fr}}
+.list.compact .card{padding:12px 14px;border:0;border-radius:0;box-shadow:none;background:none;transform:none!important}
+.list.compact .card + .card{border-top:1px solid var(--hair)}
+@media (min-width:720px){.list.compact .card:nth-child(2){border-top:0}.list.compact .card:nth-child(odd){border-right:1px solid var(--hair)}}
+.list.compact .card::before{display:none}
+.list.compact .card:active{background:var(--seg)}
+.list.compact .card-head{grid-template-columns:52px minmax(0,1fr) auto auto;column-gap:12px}
+.list.compact .desc,.list.compact .tags,.list.compact .note,.list.compact .open-hint{display:none}
+.list.compact .getbtn{display:inline-flex}
+.list.compact .more{display:none}
+.list.compact .card h3{font-size:15.5px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.is-app .splash{display:none}}
 </style>
 </head>
@@ -491,6 +545,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
       <a href="#/fav" data-tab="fav">즐겨찾기 <span class="cnt" data-fav-count hidden>0</span></a>
       <a href="#/more" data-tab="more">더보기</a>
     </nav>
+    <span class="bar-title" id="barTitle" aria-hidden="true"></span>
     <button class="ibtn search-btn" id="searchBtn" type="button" aria-label="앱 찾기">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="m20 20-4.2-4.2"/></svg>
       <span class="label">앱 찾기</span><span class="kbd">/</span>
@@ -543,6 +598,10 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
         <button class="pill" type="button" data-cat="all" aria-pressed="true">전체 <span class="n">8</span></button>
         <button class="pill" type="button" data-cat="word" aria-pressed="false">말씀·큐티 <span class="n">4</span></button>
         <button class="pill" type="button" data-cat="life" aria-pressed="false">교회 생활 <span class="n">4</span></button>
+      </div>
+      <div class="viewseg" id="viewSeg" role="group" aria-label="보기 방식">
+        <button type="button" data-mode="compact" aria-label="목록으로 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><rect x="3.6" y="5" width="3" height="3" rx="1"/><rect x="3.6" y="10.5" width="3" height="3" rx="1"/><rect x="3.6" y="16" width="3" height="3" rx="1"/></svg></button>
+        <button type="button" data-mode="full" aria-label="자세히 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/></svg></button>
       </div>
       <p class="sr" aria-live="polite" id="live"></p>
     </div>
@@ -740,6 +799,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
 
 <!-- 아래 탭 바 -->
 <nav class="tabbar" id="tabbar" aria-label="앱 모음 메뉴">
+  <span class="slide" id="tabSlide" aria-hidden="true"></span>
   <a href="#/home" data-tab="home"><span class="pip" aria-hidden="true"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.4" height="6.4" rx="2"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="2"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="2"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="2"/></svg><span style="position:relative">홈</span></a>
   <a href="#/apps" data-tab="apps"><span class="pip" aria-hidden="true"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.8" cy="6.5" r="1.2"/><circle cx="4.8" cy="12" r="1.2"/><circle cx="4.8" cy="17.5" r="1.2"/></svg><span style="position:relative">전체 앱</span></a>
   <a href="#/fav" data-tab="fav"><span class="pip" aria-hidden="true"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8Z"/></svg><span style="position:relative">즐겨찾기</span><span class="cnt" data-fav-count hidden>0</span></a>
@@ -884,7 +944,11 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
   document.addEventListener('click', function(e){
     var un = e.target.closest('[data-unfav]');
     if (un) { e.preventDefault(); toggleFav(un.dataset.unfav); return; }
+    var listEl = $('apps');
+    var ccard = e.target.closest('.list.compact .card');
+    if (ccard && !e.target.closest('.getbtn')) { e.preventDefault(); buzz(8); openSheet(byId[ccard.dataset.id]); return; }
     var a = e.target.closest('a[href]'); if (!a) return;
+    if (a.classList.contains('app') && !a.dataset.held) launchFx(a);
     if (a.dataset.held) { e.preventDefault(); delete a.dataset.held; return; }
     var card = a.closest('.card');
     var id = a.dataset.track || (card && card.dataset.id) || (a.id === 'shOpen' && a.dataset.id);
@@ -912,7 +976,13 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
   var current = null, scrolls = {};
   var tabLinks = [].slice.call(document.querySelectorAll('[data-tab]'));
   var topInd = document.querySelector('.toptabs .ind');
+  var tabSlide = $('tabSlide');
+  function moveTabSlide(){
+    var a = document.querySelector('.tabbar a[aria-current="page"]'); if (!a || !a.offsetWidth) return;
+    tabSlide.style.width = a.offsetWidth + 'px'; tabSlide.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+  }
   function moveTopInd(){
+    moveTabSlide();
     var a = document.querySelector('.toptabs a[aria-current="page"]'); if (!a || !topInd) return;
     topInd.style.width = a.offsetWidth + 'px'; topInd.style.transform = 'translateX(' + a.offsetLeft + 'px)';
   }
@@ -939,7 +1009,17 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
     if (location.hash === h) { window.scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'}); return; }
     location.hash = h;
   }
-  window.addEventListener('hashchange', function(){ closeSheet(true); withVT(function(){ show(parse()); }); });
+  var ORDER = ['home','apps','fav','more'];
+  window.addEventListener('hashchange', function(){
+    closeSheet(true);
+    var r = parse();
+    if (document.startViewTransition && !reduce && current && r.tab !== current) {
+      var dir = ORDER.indexOf(r.tab) > ORDER.indexOf(current) ? 'vt-fwd' : 'vt-back';
+      root.classList.add(dir);
+      var vt = document.startViewTransition(function(){ show(r); });
+      vt.finished.finally(function(){ root.classList.remove('vt-fwd', 'vt-back'); });
+    } else withVT(function(){ show(r); });
+  });
   tabLinks.forEach(function(a){ a.addEventListener('click', function(e){ buzz(6); if (a.dataset.tab === current && !location.hash.includes('?')) { e.preventDefault(); window.scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'}); } }); });
 
   /* ── 찾기 + 분류 ───────────────────────── */
@@ -997,7 +1077,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
     if (e.key === '/' && !e.metaKey && !e.ctrlKey && !/input|textarea/i.test(tag)) { e.preventDefault(); focusSearch(); }
   });
   window.addEventListener('resize', function(){ moveInd(); moveTopInd(); });
-  if (window.ResizeObserver) { var ro = new ResizeObserver(function(){ moveInd(); moveTopInd(); }); ro.observe(pills); ro.observe($('toptabs')); }
+  if (window.ResizeObserver) { var ro = new ResizeObserver(function(){ moveInd(); moveTopInd(); }); ro.observe(pills); ro.observe($('toptabs')); ro.observe($('tabbar')); }
   if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) $('boardTip').textContent = '아이콘에서 오른쪽 버튼을 누르면 앱 정보와 즐겨찾기가 나와요';
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ moveInd(); moveTopInd(); });
 
@@ -1007,6 +1087,10 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
     ticking = false;
     bar.classList.toggle('scrolled', window.scrollY > 8);
     if (current === 'apps') tools.classList.toggle('stuck', tools.getBoundingClientRect().top <= bar.offsetHeight + 1);
+    var h1 = views[current] && views[current].querySelector('h1');
+    var titled = !!h1 && h1.getBoundingClientRect().bottom < bar.offsetHeight;
+    if (titled) $('barTitle').textContent = {home:'홈', apps:'전체 앱', fav:'즐겨찾기', more:'더보기'}[current] || '';
+    bar.classList.toggle('titled', titled);
   }
   window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
 
@@ -1104,6 +1188,51 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
   }
   $('nudgeGo').addEventListener('click', function(){ hideNudge(true); if (deferred) installBtn.click(); else { go('more'); setTimeout(function(){ $('install').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'}); }, 120); } });
   $('nudgeX').addEventListener('click', function(){ hideNudge(true); });
+
+  /* ── 누를 때 물결 ─────────────────────── */
+  document.addEventListener('pointerdown', function(e){
+    if (reduce) return;
+    var el = e.target.closest('.row,.widget,.set-row,.fake-search,.list.compact .card,.btn2');
+    if (!el || e.target.closest('.getbtn,.rm')) return;
+    var r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
+    var rp = document.createElement('span'); rp.className = 'ripple';
+    rp.style.width = rp.style.height = d + 'px';
+    rp.style.left = (e.clientX - r.left - d / 2) + 'px'; rp.style.top = (e.clientY - r.top - d / 2) + 'px';
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    el.appendChild(rp); setTimeout(function(){ rp.remove(); }, 600);
+  }, {passive: true});
+
+  /* ── 아이콘이 커지며 열리기 ─────────────── */
+  function launchFx(a){
+    if (reduce) return;
+    var ic = a.querySelector('.ic'); if (!ic) return;
+    var r = ic.getBoundingClientRect(), cs = getComputedStyle(ic);
+    var fx = document.createElement('div'); fx.className = 'launch';
+    fx.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;background:' + cs.backgroundImage;
+    fx.innerHTML = ic.querySelector('svg').outerHTML;
+    document.body.appendChild(fx);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      fx.classList.add('big'); fx.style.left = '0px'; fx.style.top = '0px'; fx.style.width = '100vw'; fx.style.height = '100dvh';
+    }); });
+    setTimeout(function(){ fx.classList.add('fade'); }, 460);
+    setTimeout(function(){ fx.remove(); }, 800);
+  }
+
+  /* ── 전체 앱 보기 방식 (목록 / 자세히) ──── */
+  cards.forEach(function(c){
+    var head = c.querySelector('.card-head'), more = c.querySelector('.more'), a = byId[c.dataset.id];
+    var g = document.createElement('a'); g.className = 'getbtn'; g.href = a.href; g.target = '_blank'; g.rel = 'noopener';
+    g.textContent = '열기'; g.setAttribute('aria-label', a.title + ' 열기');
+    head.insertBefore(g, more);
+  });
+  var viewSeg = $('viewSeg'), listEl2 = $('apps');
+  function setMode(m, keep){
+    listEl2.classList.toggle('compact', m === 'compact');
+    [].forEach.call(viewSeg.querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.dataset.mode === m ? 'true' : 'false'); });
+    if (keep) save('sejong-view', m);
+  }
+  viewSeg.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; buzz(6); withVT(function(){ setMode(b.dataset.mode, true); }); });
+  setMode(load('sejong-view', window.innerWidth < 720 ? 'compact' : 'full'), false);
 
   /* ── 시작 ─────────────────────────────── */
   var wantSearch = /[?&]focus=search\b/.test(location.search);
