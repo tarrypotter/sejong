@@ -616,6 +616,13 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
 .af-title .ic{--s:26px}
 .af-title .ic svg{width:14px;height:14px}
 .appframe iframe{flex:1;width:100%;border:0;background:#fff}
+.af-out{flex:none;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink-2);font-size:12.5px;font-weight:700}
+.af-title{margin-right:2px}
+.af-note{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2;padding:16px;border-radius:18px;background:rgba(18,26,22,.94);color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.af-note p{margin:0 0 12px;font-size:14px;line-height:1.55}
+.af-note div{display:flex;gap:8px;justify-content:flex-end}
+.af-note button{height:38px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;font-size:14px;font-weight:700}
+.af-note .af-n-ok{background:#fff;color:#123324;border-color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 <style>
@@ -1086,8 +1093,8 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
       var fx = (a.classList.contains('app') || a.classList.contains('chip')) && !reduce ? 240 : 0;
       if (isApp()) {
-        /* 홈 화면 앱: 같은 주소의 앱은 앱 모음 안 화면으로 열고, 다른 주소(멀티노트·실 예약)는 휴대폰이 여는 창(X로 닫기) 그대로 */
-        if (sameSite(a.href)) { e.preventDefault(); var ap = byId[id]; setTimeout(function(){ openFrame(ap); }, fx); }
+        /* 홈 화면 앱: 교회 앱은 모두 앱 모음 안 화면으로 열고 위 '앱 모음' 줄로 돌아옴 */
+        if (canFrame(a.href)) { e.preventDefault(); var ap = byId[id]; setTimeout(function(){ openFrame(ap); }, fx); }
         return;
       }
       /* 브라우저: 같은 창에서 열어서 뒤로 가기나 앱 안 '앱 모음' 손잡이로 돌아오게 */
@@ -1098,6 +1105,13 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   });
   function isApp(){ return root.classList.contains('is-app'); }
   function sameSite(href){ try { return new URL(href).origin === location.origin; } catch (e) { return false; } }
+  /* 다른 주소에 있는 교회 앱: 아이폰은 앱 모음 안에서 이 앱들의 저장 내용을 따로 보관함 */
+  var OTHER = {
+    'https://qt-life-sermon-20261109.web.app': { key: 'multinote', msg: '앱 모음 안의 멀티노트는 휴대폰이 따로 보관해요. 로그인하면 원래 노트가 그대로 보여요. 로그인 없이 쓰던 노트는 \'원래 창\'에서 열어 주세요.' },
+    'https://sejong-room.joripspace.run': { key: 'room', msg: '앱 모음 안의 실 예약은 휴대폰이 로그인을 따로 보관해요. 처음 한 번은 여기서 다시 로그인해 주세요. 예약 내용은 그대로예요.' }
+  };
+  function otherOf(href){ try { return OTHER[new URL(href).origin] || null; } catch (e) { return null; } }
+  function canFrame(href){ return sameSite(href) || !!otherOf(href); }
 
   /* ── 홈 화면 앱에서 앱을 여는 화면 (위에 '앱 모음' 줄) ── */
   var frameEl = null, frameTimer = null;
@@ -1109,12 +1123,25 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
     if (frameEl) frameEl.remove();
     frameEl = document.createElement('div'); frameEl.className = 'appframe'; frameEl.setAttribute('role', 'dialog'); frameEl.setAttribute('aria-label', ap.title);
     frameEl.innerHTML = '<div class="af-bar"><button class="af-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>앱 모음</button>' +
-      '<span class="af-title">' + icHTML(ap, 'af-ic') + '<b></b></span></div>' +
+      '<span class="af-title">' + icHTML(ap, 'af-ic') + '<b></b></span>' +
+      (otherOf(ap.href) ? '<button class="af-out" type="button">원래 창</button>' : '') + '</div>' +
       '<iframe allow="fullscreen; autoplay; encrypted-media; picture-in-picture; web-share; clipboard-read; clipboard-write; accelerometer; gyroscope; xr-spatial-tracking" allowfullscreen></iframe>';
     frameEl.querySelector('b').textContent = ap.short;
     frameEl.querySelector('iframe').title = ap.title;
     frameEl.querySelector('iframe').src = ap.href;
     frameEl.querySelector('.af-back').addEventListener('click', function(){ buzz(6); closeFrame(false); });
+    var ot = otherOf(ap.href), out = frameEl.querySelector('.af-out');
+    if (out) out.addEventListener('click', function(){ window.open(ap.href, '_blank', 'noopener'); });
+    var seenKey = ot && ('sejong-frame-note-' + ot.key), seen = true;
+    try { seen = !ot || localStorage.getItem(seenKey) === '1'; } catch (e) {}
+    if (!seen) {
+      var n = document.createElement('div'); n.className = 'af-note'; n.setAttribute('role', 'note');
+      n.innerHTML = '<p></p><div><button type="button" class="af-n-out">원래 창으로 열기</button><button type="button" class="af-n-ok">알겠어요</button></div>';
+      n.querySelector('p').textContent = ot.msg;
+      n.querySelector('.af-n-ok').addEventListener('click', function(){ try { localStorage.setItem(seenKey, '1'); } catch (e) {} n.remove(); });
+      n.querySelector('.af-n-out').addEventListener('click', function(){ window.open(ap.href, '_blank', 'noopener'); });
+      frameEl.appendChild(n);
+    }
     document.body.appendChild(frameEl);
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(function(){ frameEl.classList.add('on'); });
@@ -1257,7 +1284,7 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   q.addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(function(){ term = q.value; apply(true); }, 80); });
   q.addEventListener('keydown', function(e){
     if (e.key === 'Escape') { q.value = ''; term = ''; apply(true); q.blur(); }
-    if (e.key === 'Enter') { e.preventDefault(); var f = apps.filter(function(a){ return !a.el.hidden; })[0]; if (f && term.trim()) { track(f.id); if (isApp()) { if (sameSite(f.href)) openFrame(f); else window.open(f.href, '_blank'); } else location.assign(withFrom(f.href)); } q.blur(); }
+    if (e.key === 'Enter') { e.preventDefault(); var f = apps.filter(function(a){ return !a.el.hidden; })[0]; if (f && term.trim()) { track(f.id); if (isApp()) { if (canFrame(f.href)) openFrame(f); else window.open(f.href, '_blank'); } else location.assign(withFrom(f.href)); } q.blur(); }
   });
   $('clearQ').addEventListener('click', function(e){ e.preventDefault(); q.value = ''; term = ''; apply(true); q.focus(); });
   $('resetBtn').addEventListener('click', function(){ q.value = ''; term = ''; active = 'all'; withVT(function(){ apply(true); }); });
