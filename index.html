@@ -214,6 +214,7 @@ button{cursor:pointer}
 @media (min-width:900px){.vhead{padding:34px 0 0}}
 
 /* 홈: 검색이 맨 위, 그 아래 아이콘이 주인공 */
+html{overflow-x:clip}
 .hero{position:relative;padding:14px 0 4px}
 .hero::before{content:"";position:absolute;left:50%;top:40px;width:min(760px,120%);height:360px;transform:translateX(-50%);pointer-events:none;z-index:-1;filter:blur(40px);opacity:.75;
   background:radial-gradient(40% 50% at 30% 50%,color-mix(in srgb,var(--pine) 22%,transparent),transparent 70%),radial-gradient(36% 46% at 72% 46%,color-mix(in srgb,var(--gold) 20%,transparent),transparent 70%)}
