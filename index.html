@@ -148,7 +148,8 @@ button{cursor:pointer}
 .ibtn svg{width:18px;height:18px}
 .back{width:auto;padding:0 12px 0 7px;display:flex;align-items:center;gap:3px;font-size:13.5px;font-weight:650;color:var(--ink)}
 .back svg{width:20px;height:20px}
-@media (max-width:519px){.back + .brand .mark{display:none}}
+.back[hidden]{display:none}
+@media (max-width:519px){.back:not([hidden]) + .brand .mark{display:none}}
 
 /* 데스크톱: 탭을 상단에 */
 .toptabs{display:none}
@@ -1053,6 +1054,8 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
     current = r.tab;
     Object.keys(views).forEach(function(k){ views[k].hidden = k !== r.tab; });
     tabLinks.forEach(function(a){ if (a.dataset.tab === r.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    /* 홈 화면에서 앱으로 열었을 때: 첫 화면(홈)에는 뒤로 버튼이 없다 */
+    $('backBtn').hidden = root.classList.contains('is-app') && r.tab === 'home';
     moveTopInd();
     if (r.tab === 'apps') requestAnimationFrame(moveInd);
     if (r.tab === 'apps') { var want = r.params.cat || 'all'; if (active !== want) { active = want; apply(false); } else paintCatLinks(); }
