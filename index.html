@@ -8,7 +8,7 @@
     try{t=localStorage.getItem('sejong-theme');}catch(e){}
     if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.auto='1';}
     r.dataset.theme=t;
-    if(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true))r.classList.add('is-app');
+    if(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]as-app\b/.test(location.search)))r.classList.add('is-app');
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
