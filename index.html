@@ -1006,7 +1006,23 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
     if (a.dataset.held) { e.preventDefault(); delete a.dataset.held; return; }
     var card = a.closest('.card');
     var id = a.dataset.track || (card && card.dataset.id) || (a.id === 'shOpen' && a.dataset.id);
-    if (id && a.target === '_blank') track(id);
+    if (id && a.target === '_blank') {
+      track(id);
+      /* 같은 창에서 열어서, 앱 안의 '앱 모음' 손잡이나 뒤로 가기로 돌아올 수 있게 */
+      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button) {
+        e.preventDefault();
+        var url = withFrom(a.href), fx = a.classList.contains('app') || a.classList.contains('chip');
+        setTimeout(function(){ location.assign(url); }, fx && !reduce ? 240 : 0);
+      }
+    }
+  });
+  function withFrom(href){
+    try { var u = new URL(href); u.searchParams.set('from', 'sejong'); return u.href; } catch (e) { return href; }
+  }
+  /* 앱에서 돌아왔을 때: 열림 효과 지우고, 손잡이 표시는 끔 */
+  window.addEventListener('pageshow', function(){
+    try { sessionStorage.removeItem('sejong-from'); sessionStorage.removeItem('sejong-from-len'); } catch (e) {}
+    [].forEach.call(document.querySelectorAll('.launch'), function(x){ x.remove(); });
   });
   $('clearRecent').addEventListener('click', function(){ recent = []; save('sejong-recent', recent); renderAll(); toast('최근 기록을 지웠어요'); });
   $('resetData').addEventListener('click', function(){ recent = []; opens = {}; save('sejong-recent', recent); save('sejong-opens', opens); renderAll(); toast('최근 기록을 지웠어요'); });
@@ -1126,7 +1142,7 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   q.addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(function(){ term = q.value; apply(true); }, 80); });
   q.addEventListener('keydown', function(e){
     if (e.key === 'Escape') { q.value = ''; term = ''; apply(true); q.blur(); }
-    if (e.key === 'Enter') { e.preventDefault(); var f = apps.filter(function(a){ return !a.el.hidden; })[0]; if (f && term.trim()) { track(f.id); window.open(f.href, '_blank', 'noopener'); } q.blur(); }
+    if (e.key === 'Enter') { e.preventDefault(); var f = apps.filter(function(a){ return !a.el.hidden; })[0]; if (f && term.trim()) { track(f.id); location.assign(withFrom(f.href)); } q.blur(); }
   });
   $('clearQ').addEventListener('click', function(e){ e.preventDefault(); q.value = ''; term = ''; apply(true); q.focus(); });
   $('resetBtn').addEventListener('click', function(){ q.value = ''; term = ''; active = 'all'; withVT(function(){ apply(true); }); });
