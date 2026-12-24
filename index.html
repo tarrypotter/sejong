@@ -11,7 +11,7 @@
     if(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true))r.classList.add('is-app');
   })();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>세종월드교회 앱 모음</title>
 <meta name="description" content="세종월드교회 홈페이지와 교회에서 쓰는 앱 일곱 개를 한곳에 모았습니다. 설교·큐티 노트, 카페 주문, 실 예약, 말씀 암송, 3층 3D 공간 체험.">
 <meta name="color-scheme" content="light dark">
@@ -98,7 +98,9 @@
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:140px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:140px;touch-action:pan-x pan-y}
+/* 앱처럼: 두 번 눌러 확대 막기 */
+a,button,input,label,.app,.chip,.cat,.card,.row,.set-row{touch-action:manipulation}
 body{
   margin:0;min-height:100dvh;
   background:var(--paper);color:var(--ink);
@@ -886,6 +888,9 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var HOME = 'https://tarrypotter.github.io/sejongworld/#/home';
   function $(id){ return document.getElementById(id); }
+  /* 앱처럼: 손가락 두 개로 벌려 확대하는 것 막기 (아이폰 사파리는 viewport 설정을 무시함) */
+  ['gesturestart','gesturechange','gestureend'].forEach(function(n){ document.addEventListener(n, function(e){ e.preventDefault(); }, {passive:false}); });
+  document.addEventListener('touchmove', function(e){ if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
   function buzz(ms){ try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
   function load(k, d){ try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
