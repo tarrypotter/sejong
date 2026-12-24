@@ -604,6 +604,18 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   .cats{margin-top:22px}
   .cat{min-height:96px}
 }
+/* 홈 화면 앱에서 연 앱 */
+.appframe{position:fixed;inset:0;z-index:170;display:flex;flex-direction:column;background:var(--paper);transform:translateX(100%);transition:transform .38s var(--spring);padding-bottom:env(safe-area-inset-bottom,0px)}
+.appframe.on{transform:none}
+.af-bar{flex:none;display:flex;align-items:center;gap:8px;height:calc(46px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 12px 0 6px;background:var(--glass);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.af-back{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 10px 0 4px;border:0;border-radius:10px;background:none;color:var(--pine);font-size:15px;font-weight:700}
+.af-back svg{width:22px;height:22px}
+.af-back:active{background:var(--seg)}
+.af-title{display:flex;align-items:center;gap:8px;margin-left:auto;min-width:0;font-size:14px;color:var(--ink-2)}
+.af-title b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.af-title .ic{--s:26px}
+.af-title .ic svg{width:14px;height:14px}
+.appframe iframe{flex:1;width:100%;border:0;background:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 <style>
@@ -1071,14 +1083,54 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
     var id = a.dataset.track || (card && card.dataset.id) || (a.id === 'shOpen' && a.dataset.id);
     if (id && a.target === '_blank') {
       track(id);
-      /* 같은 창에서 열어서, 앱 안의 '앱 모음' 손잡이나 뒤로 가기로 돌아올 수 있게 */
-      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button) {
-        e.preventDefault();
-        var url = withFrom(a.href), fx = a.classList.contains('app') || a.classList.contains('chip');
-        setTimeout(function(){ location.assign(url); }, fx && !reduce ? 240 : 0);
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      var fx = (a.classList.contains('app') || a.classList.contains('chip')) && !reduce ? 240 : 0;
+      if (isApp()) {
+        /* 홈 화면 앱: 같은 주소의 앱은 앱 모음 안 화면으로 열고, 다른 주소(멀티노트·실 예약)는 휴대폰이 여는 창(X로 닫기) 그대로 */
+        if (sameSite(a.href)) { e.preventDefault(); var ap = byId[id]; setTimeout(function(){ openFrame(ap); }, fx); }
+        return;
       }
+      /* 브라우저: 같은 창에서 열어서 뒤로 가기나 앱 안 '앱 모음' 손잡이로 돌아오게 */
+      e.preventDefault();
+      var url = withFrom(a.href);
+      setTimeout(function(){ location.assign(url); }, fx);
     }
   });
+  function isApp(){ return root.classList.contains('is-app'); }
+  function sameSite(href){ try { return new URL(href).origin === location.origin; } catch (e) { return false; } }
+
+  /* ── 홈 화면 앱에서 앱을 여는 화면 (위에 '앱 모음' 줄) ── */
+  var frameEl = null, frameTimer = null;
+  function openFrame(ap){
+    if (!ap) return;
+    if (sheet.classList.contains('on')) { closeSheet(true); history.replaceState({frame: 1}, '', location.href); }
+    else history.pushState({frame: 1}, '', location.href);
+    clearTimeout(frameTimer);
+    if (frameEl) frameEl.remove();
+    frameEl = document.createElement('div'); frameEl.className = 'appframe'; frameEl.setAttribute('role', 'dialog'); frameEl.setAttribute('aria-label', ap.title);
+    frameEl.innerHTML = '<div class="af-bar"><button class="af-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>앱 모음</button>' +
+      '<span class="af-title">' + icHTML(ap, 'af-ic') + '<b></b></span></div>' +
+      '<iframe allow="fullscreen; autoplay; encrypted-media; picture-in-picture; web-share; clipboard-read; clipboard-write; accelerometer; gyroscope; xr-spatial-tracking" allowfullscreen></iframe>';
+    frameEl.querySelector('b').textContent = ap.short;
+    frameEl.querySelector('iframe').title = ap.title;
+    frameEl.querySelector('iframe').src = ap.href;
+    frameEl.querySelector('.af-back').addEventListener('click', function(){ buzz(6); closeFrame(false); });
+    document.body.appendChild(frameEl);
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function(){ frameEl.classList.add('on'); });
+  }
+  function closeFrame(fromPop){
+    if (!frameEl || !frameEl.classList.contains('on')) return;
+    var el = frameEl, f = el.querySelector('iframe');
+    try { var d = f.contentDocument, ae = d && d.activeElement; if (ae && ae.blur) ae.blur(); } catch (e) {}
+    el.classList.remove('on'); document.body.style.overflow = '';
+    /* 쓰던 글이 저장될 틈을 준 뒤에 닫음 */
+    frameTimer = setTimeout(function(){
+      el.remove(); if (frameEl === el) frameEl = null;
+      if (!fromPop && history.state && history.state.frame) history.back();
+    }, 1200);
+  }
+  window.addEventListener('popstate', function(){ if (frameEl && frameEl.classList.contains('on') && !(history.state && history.state.frame)) closeFrame(true); });
   function withFrom(href){
     try { var u = new URL(href); u.searchParams.set('from', 'sejong'); return u.href; } catch (e) { return href; }
   }
@@ -1205,7 +1257,7 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   q.addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(function(){ term = q.value; apply(true); }, 80); });
   q.addEventListener('keydown', function(e){
     if (e.key === 'Escape') { q.value = ''; term = ''; apply(true); q.blur(); }
-    if (e.key === 'Enter') { e.preventDefault(); var f = apps.filter(function(a){ return !a.el.hidden; })[0]; if (f && term.trim()) { track(f.id); location.assign(withFrom(f.href)); } q.blur(); }
+    if (e.key === 'Enter') { e.preventDefault(); var f = apps.filter(function(a){ return !a.el.hidden; })[0]; if (f && term.trim()) { track(f.id); if (isApp()) { if (sameSite(f.href)) openFrame(f); else window.open(f.href, '_blank'); } else location.assign(withFrom(f.href)); } q.blur(); }
   });
   $('clearQ').addEventListener('click', function(e){ e.preventDefault(); q.value = ''; term = ''; apply(true); q.focus(); });
   $('resetBtn').addEventListener('click', function(){ q.value = ''; term = ''; active = 'all'; withVT(function(){ apply(true); }); });
