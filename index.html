@@ -81,7 +81,7 @@
   --surface-2:#F7F4EC;
   --ink:#121B16;
   --ink-2:#4D5B53;
-  --ink-3:#6F7C74;
+  --ink-3:#5C6961;
   --line:rgba(18,27,22,.10);
   --hair:rgba(18,27,22,.06);
   --pine:#1C5741;
@@ -112,7 +112,7 @@
   --surface-2:#18231D;
   --ink:#E8EFE9;
   --ink-2:#A3B2A9;
-  --ink-3:#81928A;
+  --ink-3:#91A299;
   --line:rgba(232,239,233,.10);
   --hair:rgba(232,239,233,.06);
   --pine:#8FD2AF;
@@ -227,6 +227,8 @@ html{overflow-x:clip}
 .fake-search .kbd{flex:none}
 @media (min-width:560px){.fake-search{max-width:520px;height:56px}}
 @media (min-width:1024px){.hero > .fake-search{display:none}}
+/* 홈에는 가운데 찾기 칸이 있으니 위쪽 찾기 단추는 숨깁니다 (자리는 그대로) */
+@media (max-width:1023.98px){:root[data-tab="home"] .bar .search-btn,:root[data-tab="home"] .search-btn{visibility:hidden}}
 
 /* 섹션 머리 */
 .sect-h{display:flex;align-items:baseline;gap:10px;margin:30px 0 12px}
@@ -326,7 +328,7 @@ html{overflow-x:clip}
 .pills .ind{position:absolute;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;background:var(--seg-on);box-shadow:var(--shadow-s);transition:transform .38s var(--spring),width .38s var(--spring);pointer-events:none}
 .pill{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;font-size:13.5px;font-weight:650;color:var(--ink-2);transition:color .2s}
 .pill[aria-pressed="true"]{color:var(--pine)}
-.pill .n{font-size:11px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.pill .n{font-size:11.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .pill[aria-pressed="true"] .n{color:var(--pine);opacity:.8}
 @media (min-width:900px){.pills{margin-left:auto}}
 .tools .pills{flex:1 1 auto;min-width:0}
@@ -444,7 +446,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
 }
 @media (min-width:720px){.tabbar{display:none}}
 .tabbar a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--tab-h);border-radius:20px;
-  font-size:11px;font-weight:650;color:var(--ink-2);transition:color .2s,transform .2s var(--spring)}
+  font-size:11.5px;font-weight:650;color:var(--ink-2);transition:color .2s,transform .2s var(--spring)}
 .tabbar a:active{transform:scale(.9)}
 .tabbar a svg{width:23px;height:23px;transition:transform .3s var(--spring)}
 .tabbar a[aria-current="page"]{color:var(--pine)}
@@ -453,7 +455,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
 .tabbar .slide{position:absolute;top:6px;left:0;height:calc(100% - 12px);border-radius:20px;background:color-mix(in srgb,var(--pine) 12%,transparent);
   transition:transform .42s var(--spring),width .42s var(--spring);pointer-events:none}
 
-.tabbar .cnt,.toptabs .cnt{min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--gold);color:#fff;font-size:10.5px;font-weight:800;display:inline-grid;place-items:center}
+.tabbar .cnt,.toptabs .cnt{min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--gold);color:#fff;font-size:11.5px;font-weight:800;display:inline-grid;place-items:center}
 .tabbar .cnt{position:absolute;top:7px;left:calc(50% + 6px)}
 .cnt[hidden]{display:none!important}
 
@@ -600,7 +602,7 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   .vhead{padding-top:6px}
   .vhead h1{font-size:26px}
   .tabbar{width:min(380px,calc(100% - 24px));padding:4px}
-  .tabbar a{font-size:10px;gap:1px}
+  .tabbar a{font-size:11.5px;gap:1px}
   .tabbar a svg{width:20px;height:20px}
   .cats{margin-top:22px}
   .cat{min-height:96px}
@@ -772,8 +774,8 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
         <article class="card" style="--h:206" data-id="bma" data-short="말씀하루">
           <div class="card-head">
             <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 6.9l1.5-1.5 1.5 1.5M4.6 12.4l1.5-1.5 1.5 1.5M4.6 17.9l1.5-1.5 1.5 1.5"/><path d="M10.6 6.9h8.8M10.6 12.4h8.8M10.6 17.9h8.8"/></svg></span>
-            <div><h3><a href="https://tarrypotter.github.io/BMA/" target="_blank" rel="noopener">말씀하루 · 60구절</a></h3><p class="kicker">하루 한 구절</p></div>
-            <button class="more" type="button" aria-label="말씀하루 60구절 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+            <div><h3><a href="https://tarrypotter.github.io/BMA/" target="_blank" rel="noopener">말씀하루</a></h3><p class="kicker">하루 한 구절</p></div>
+            <button class="more" type="button" aria-label="말씀하루 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
           </div>
           <p class="desc">60구절을 하루 한 구절씩, 문제 풀이로 되풀이하며 익히는 학습 앱입니다.</p>
           <ul class="tags"><li>60구절</li><li>문제 풀이</li></ul>
@@ -823,8 +825,8 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
         <article class="card" style="--h:8" data-id="3d" data-short="3층 3D">
           <div class="card-head">
             <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l7.6 4.3v8.2L12 20.4l-7.6-4.3V7.9z"/><path d="M12 3.6v16.8M4.4 7.9l7.6 4.3 7.6-4.3"/></svg></span>
-            <div><h3><a href="https://tarrypotter.github.io/DJSC3F/" target="_blank" rel="noopener">대전 자성교회 3층 3D 체험</a></h3><p class="kicker">걸어 다니며 둘러보기</p></div>
-            <button class="more" type="button" aria-label="대전 자성교회 3층 3D 체험 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+            <div><h3><a href="https://tarrypotter.github.io/DJSC3F/" target="_blank" rel="noopener">대전 자성성전 3층 3D 체험</a></h3><p class="kicker">걸어 다니며 둘러보기</p></div>
+            <button class="more" type="button" aria-label="대전 자성성전 3층 3D 체험 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
           </div>
           <p class="desc">카페·식당·복도·계단·엘리베이터까지 3층 공간을 직접 걸어 다니며 익혀 두는 3D 웹 체험입니다.</p>
           <ul class="tags"><li>3D 공간</li><li>걸어 보기</li><li>모바일 지원</li></ul>
@@ -1036,7 +1038,7 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   /* 홈 아이콘 판 */
   var board = $('board');
   function renderBoard(){
-    var list = apps.slice().sort(function(a, b){ return (isFav(b.id) - isFav(a.id)) || ((opens[b.id] || 0) - (opens[a.id] || 0)) || a.i - b.i; });
+    var list = apps.slice().sort(function(a, b){ return (isFav(b.id) - isFav(a.id)) || a.i - b.i; });   /* 자리는 늘 같게: 즐겨찾기만 앞으로 */
     board.innerHTML = list.map(function(a){
       return '<a class="app" role="listitem" href="' + a.href + '" target="_blank" rel="noopener" data-track="' + a.id + '" aria-label="' + esc(a.title) + ' 열기">' +
         icHTML(a).replace('</span>', (isFav(a.id) ? '<span class="star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8Z"/></svg></span>' : '') + '</span>') +
@@ -1199,7 +1201,7 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   function show(r){
     if (current) scrolls[current] = window.scrollY;
     var changed = current !== r.tab;
-    current = r.tab;
+    current = r.tab; root.dataset.tab = r.tab;
     Object.keys(views).forEach(function(k){ views[k].hidden = k !== r.tab; });
     tabLinks.forEach(function(a){ if (a.dataset.tab === r.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     /* 홈 화면에서 앱으로 열었을 때: 첫 화면(홈)에는 뒤로 버튼이 없다 */
