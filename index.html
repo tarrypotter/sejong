@@ -150,6 +150,8 @@ body::before{
     radial-gradient(50% 60% at 92% -14%,var(--blush) 0%,transparent 72%);background:radial-gradient(60% 70% at 12% -10%,color-mix(in srgb,var(--pine) 15%,transparent) 0%,transparent 70%),
     radial-gradient(50% 60% at 92% -14%,color-mix(in srgb,var(--blush) 80%,transparent) 0%,transparent 72%);
 }
+@supports not (color:color-mix(in srgb,red,red)){body::before{background:radial-gradient(60% 70% at 12% -10%,transparent 0%,transparent 70%),
+    radial-gradient(50% 60% at 92% -14%,var(--blush) 0%,transparent 72%)}}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -218,9 +220,11 @@ html{overflow-x:clip}
 .hero{position:relative;padding:14px 0 4px}
 .hero::before{content:"";position:absolute;left:50%;top:40px;width:min(760px,120%);height:360px;transform:translateX(-50%);pointer-events:none;z-index:-1;filter:blur(40px);opacity:.75;
   background:radial-gradient(40% 50% at 30% 50%,transparent,transparent 70%),radial-gradient(36% 46% at 72% 46%,transparent,transparent 70%);background:radial-gradient(40% 50% at 30% 50%,color-mix(in srgb,var(--pine) 22%,transparent),transparent 70%),radial-gradient(36% 46% at 72% 46%,color-mix(in srgb,var(--gold) 20%,transparent),transparent 70%)}
+@supports not (color:color-mix(in srgb,red,red)){.hero::before{background:radial-gradient(40% 50% at 30% 50%,transparent,transparent 70%),radial-gradient(36% 46% at 72% 46%,transparent,transparent 70%)}}
 .fake-search{display:flex;align-items:center;gap:10px;width:100%;height:52px;margin:0 auto;padding:0 14px 0 18px;border-radius:999px;border:1px solid var(--line);
   background:var(--surface);box-shadow:var(--shadow-m);font-size:15.5px;font-weight:550;color:var(--ink-3);text-align:left;transition:transform .2s var(--spring),border-color .2s,box-shadow .2s}
 .fake-search:hover{border-color:var(--line);border-color:color-mix(in srgb,var(--pine) 35%,var(--line))}
+@supports not (color:color-mix(in srgb,red,red)){.fake-search:hover{border-color:var(--line)}}
 .fake-search:active{transform:scale(.985)}
 .fake-search svg{width:19px;height:19px;flex:none}
 .fake-search span{flex:1}
@@ -299,6 +303,7 @@ html{overflow-x:clip}
 .cat{--h:158;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:128px;padding:16px;border-radius:24px;overflow:hidden;
   background:linear-gradient(150deg,var(--surface),var(--surface) 70%);background:linear-gradient(150deg,color-mix(in srgb,hsl(var(--h) 45% 45%) 14%,var(--surface)),var(--surface) 70%);
   border:1px solid var(--line);box-shadow:var(--shadow-s);transition:transform .22s var(--spring),box-shadow .22s}
+@supports not (color:color-mix(in srgb,red,red)){.cat{background:linear-gradient(150deg,var(--surface),var(--surface) 70%)}}
 .cat:active{transform:scale(.97)}
 @media (hover:hover){.cat:hover{box-shadow:var(--shadow-m);transform:translateY(-2px)}.cat:hover .stack .ic{margin-left:-6px}}
 .cat b{font-size:16px;font-weight:780;letter-spacing:-.025em}
@@ -344,6 +349,7 @@ html{overflow-x:clip}
 .field{position:relative;flex:1 1 100%;min-width:0;display:flex;align-items:center;height:48px;padding:0 9px 0 42px;border-radius:15px;
   background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-s);transition:border-color .2s,box-shadow .2s}
 .field:focus-within{border-color:var(--pine);border-color:color-mix(in srgb,var(--pine) 55%,var(--line));box-shadow:0 0 0 4px transparent;box-shadow:0 0 0 4px color-mix(in srgb,var(--pine) 14%,transparent)}
+@supports not (color:color-mix(in srgb,red,red)){.field:focus-within{border-color:var(--pine);box-shadow:0 0 0 4px transparent}}
 .field > svg{position:absolute;left:14px;width:18px;height:18px;color:var(--ink-3)}
 .field input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;font-size:16px;color:var(--ink)}
 .field input::placeholder{color:var(--ink-3)}
@@ -380,8 +386,10 @@ html{overflow-x:clip}
 .card[hidden]{display:none}
 .card::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;
   background:radial-gradient(380px circle at var(--mx) var(--my),transparent,transparent 60%);background:radial-gradient(380px circle at var(--mx) var(--my),color-mix(in srgb,hsl(var(--h) 55% 50%) 12%,transparent),transparent 60%);transition:opacity .3s}
+@supports not (color:color-mix(in srgb,red,red)){.card::before{background:radial-gradient(380px circle at var(--mx) var(--my),transparent,transparent 60%)}}
 @media (hover:hover){
   .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-h);border-color:var(--line);border-color:color-mix(in srgb,hsl(var(--h) 45% 45%) 28%,var(--line))}
+@supports not (color:color-mix(in srgb,red,red)){.card:hover{border-color:var(--line)}}
   .card:hover::before{opacity:1}
   .card:hover .badge{transform:scale(1.06) rotate(-3deg)}
 }
@@ -408,7 +416,9 @@ html{overflow-x:clip}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
 .tags li{font-size:11.5px;font-weight:650;line-height:1.5;padding:4px 9px;border-radius:8px;white-space:nowrap;
   color:hsl(var(--h) 50% 32%);color:color-mix(in srgb,hsl(var(--h) 50% 32%) 72%,var(--ink-2));background:rgba(128,128,128,0.1);background:color-mix(in srgb,hsl(var(--h) 50% 50%) 10%,transparent)}
+@supports not (color:color-mix(in srgb,red,red)){.tags li{color:hsl(var(--h) 50% 32%);background:rgba(128,128,128,0.1)}}
 :root[data-theme="dark"] .tags li{color:hsl(var(--h) 60% 74%);color:color-mix(in srgb,hsl(var(--h) 60% 74%) 75%,var(--ink-2));background:rgba(128,128,128,0.14);background:color-mix(in srgb,hsl(var(--h) 50% 50%) 14%,transparent)}
+@supports not (color:color-mix(in srgb,red,red)){:root[data-theme="dark"] .tags li{color:hsl(var(--h) 60% 74%);background:rgba(128,128,128,0.14)}}
 .note{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:9px 11px;border-radius:12px;background:var(--note);font-size:12px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
 .note svg{flex:none;width:13px;height:13px;margin-top:3px;opacity:.8}
 .open-hint{position:relative;display:flex;align-items:center;justify-content:flex-end;margin:auto 0 0;padding-top:14px;font-size:12.5px;font-weight:650;color:var(--ink-3)}
@@ -418,6 +428,7 @@ html{overflow-x:clip}
 .open-hint .go svg{width:14px;height:14px}
 @media (hover:hover){.card:hover .open-hint .go{gap:10px}}
 .match{background:rgba(128,128,128,0.24);background:color-mix(in srgb,var(--coral) 24%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+@supports not (color:color-mix(in srgb,red,red)){.match{background:rgba(128,128,128,0.24)}}
 
 /* 빈 화면 */
 .empty{display:none;text-align:center;padding:40px 20px 34px;border-radius:var(--r-l);border:1px dashed var(--line);margin:0 0 26px}
@@ -457,6 +468,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
 .steps[hidden]{display:none}
 .steps li{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
 .steps li::before{counter-increment:s;content:counter(s);flex:none;width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font-size:11.5px;font-weight:750;color:var(--pine);background:rgba(128,128,128,0.12);background:color-mix(in srgb,var(--pine) 12%,transparent)}
+@supports not (color:color-mix(in srgb,red,red)){.steps li::before{background:rgba(128,128,128,0.12)}}
 .steps b{color:var(--ink);font-weight:700}
 .install-foot{display:flex;align-items:center;gap:10px;margin:14px 0 0;flex-wrap:wrap}
 .install-state{margin:0;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:7px}
@@ -485,6 +497,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
 .tabbar .pip{display:none}
 .tabbar .slide{position:absolute;top:6px;left:0;height:calc(100% - 12px);border-radius:20px;background:rgba(128,128,128,0.12);background:color-mix(in srgb,var(--pine) 12%,transparent);
   transition:transform .42s var(--spring),width .42s var(--spring);pointer-events:none}
+@supports not (color:color-mix(in srgb,red,red)){.tabbar .slide{background:rgba(128,128,128,0.12)}}
 
 .tabbar .cnt,.toptabs .cnt{min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--gold);color:#fff;font-size:11.5px;font-weight:800;display:inline-grid;place-items:center}
 .tabbar .cnt{position:absolute;top:7px;left:calc(50% + 6px)}
@@ -597,7 +610,9 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   body::before{left:var(--side-w)}
   .bar{position:fixed;left:0;top:0;bottom:0;width:var(--side-w);padding:0;border-right:1px solid var(--line);
     background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 70%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+@supports not (color:color-mix(in srgb,red,red)){.bar{background:var(--surface-2)}}
   .bar.scrolled{background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 70%,transparent);box-shadow:none}
+@supports not (color:color-mix(in srgb,red,red)){.bar.scrolled{background:var(--surface-2)}}
   .bar .bar-in{flex-direction:column;align-items:stretch;gap:12px;height:100%;max-width:none;padding:22px 14px;overflow-y:auto}
   .bar .back{order:0;align-self:flex-start}
   .bar .brand{order:1;margin:0 0 6px 4px}
@@ -615,6 +630,7 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   .toptabs a[data-cat-link="word"]::before{content:"";position:absolute;left:12px;right:12px;top:-8px;height:1px;background:var(--line)}
   .toptabs .sub svg{width:17px;height:17px}
   .toptabs .sub.on{color:var(--pine);background:rgba(128,128,128,0.1);background:color-mix(in srgb,var(--pine) 10%,transparent)}
+@supports not (color:color-mix(in srgb,red,red)){.toptabs .sub.on{background:rgba(128,128,128,0.1)}}
   .wrap{max-width:1140px;padding:0 44px}
   .tools{top:0;margin:18px -44px 0;padding:12px 44px}
   .vhead{padding-top:40px}
