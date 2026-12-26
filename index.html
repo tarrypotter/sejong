@@ -136,7 +136,7 @@ html{-webkit-text-size-adjust:100%;scroll-padding-top:140px;touch-action:pan-x p
 /* 앱처럼: 두 번 눌러 확대 막기 */
 a,button,input,label,.app,.chip,.cat,.card,.row,.set-row{touch-action:manipulation}
 body{
-  margin:0;min-height:100dvh;
+  margin:0;min-height:100vh;min-height:100dvh;
   background:var(--paper);color:var(--ink);
   font-family:var(--font);font-size:16px;line-height:1.6;letter-spacing:-.01em;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
@@ -145,9 +145,9 @@ body{
 }
 @media (min-width:720px){body{padding-bottom:40px}}
 body::before{
-  content:"";position:absolute;inset:0 0 auto;height:560px;pointer-events:none;z-index:0;
-  background:
-    radial-gradient(60% 70% at 12% -10%,color-mix(in srgb,var(--pine) 15%,transparent) 0%,transparent 70%),
+  content:"";position:absolute;top:0;right:0;bottom:auto;left:0;height:560px;pointer-events:none;z-index:0;
+  background:radial-gradient(60% 70% at 12% -10%,transparent 0%,transparent 70%),
+    radial-gradient(50% 60% at 92% -14%,var(--blush) 0%,transparent 72%);background:radial-gradient(60% 70% at 12% -10%,color-mix(in srgb,var(--pine) 15%,transparent) 0%,transparent 70%),
     radial-gradient(50% 60% at 92% -14%,color-mix(in srgb,var(--blush) 80%,transparent) 0%,transparent 72%);
 }
 a{color:inherit;text-decoration:none}
@@ -217,10 +217,10 @@ button{cursor:pointer}
 html{overflow-x:clip}
 .hero{position:relative;padding:14px 0 4px}
 .hero::before{content:"";position:absolute;left:50%;top:40px;width:min(760px,120%);height:360px;transform:translateX(-50%);pointer-events:none;z-index:-1;filter:blur(40px);opacity:.75;
-  background:radial-gradient(40% 50% at 30% 50%,color-mix(in srgb,var(--pine) 22%,transparent),transparent 70%),radial-gradient(36% 46% at 72% 46%,color-mix(in srgb,var(--gold) 20%,transparent),transparent 70%)}
+  background:radial-gradient(40% 50% at 30% 50%,transparent,transparent 70%),radial-gradient(36% 46% at 72% 46%,transparent,transparent 70%);background:radial-gradient(40% 50% at 30% 50%,color-mix(in srgb,var(--pine) 22%,transparent),transparent 70%),radial-gradient(36% 46% at 72% 46%,color-mix(in srgb,var(--gold) 20%,transparent),transparent 70%)}
 .fake-search{display:flex;align-items:center;gap:10px;width:100%;height:52px;margin:0 auto;padding:0 14px 0 18px;border-radius:999px;border:1px solid var(--line);
   background:var(--surface);box-shadow:var(--shadow-m);font-size:15.5px;font-weight:550;color:var(--ink-3);text-align:left;transition:transform .2s var(--spring),border-color .2s,box-shadow .2s}
-.fake-search:hover{border-color:color-mix(in srgb,var(--pine) 35%,var(--line))}
+.fake-search:hover{border-color:var(--line);border-color:color-mix(in srgb,var(--pine) 35%,var(--line))}
 .fake-search:active{transform:scale(.985)}
 .fake-search svg{width:19px;height:19px;flex:none}
 .fake-search span{flex:1}
@@ -258,7 +258,7 @@ html{overflow-x:clip}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.08),0 12px 22px -14px hsl(var(--h) 50% 22% / .95);
   transition:transform .25s var(--spring);
 }
-.ic::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 46%)}
+.ic::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 46%)}
 .ic svg{width:calc(var(--s) * .44);height:calc(var(--s) * .44);position:relative}
 .ic.church{background:linear-gradient(155deg,#2A6A4F,#123324)}
 .ic .star{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#fff;border:2px solid var(--paper);z-index:1}
@@ -281,7 +281,7 @@ html{overflow-x:clip}
 .row b{display:block;font-size:14.5px;font-weight:720;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row small{display:block;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .open{position:relative;z-index:2;flex:none;height:32px;padding:0 13px;border-radius:999px;background:var(--seg);color:var(--pine);font-size:12.5px;font-weight:750;display:inline-flex;align-items:center}
-.row > a.cover{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.row > a.cover{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;border-radius:inherit}
 .row .rm{position:relative;z-index:2;width:32px;height:32px;border:0;border-radius:10px;background:none;color:var(--ink-3);display:grid;place-items:center}
 .row .rm svg{width:15px;height:15px}
 
@@ -297,7 +297,7 @@ html{overflow-x:clip}
 /* 홈: 분류 카드 (앱 아이콘이 겹쳐 보임) */
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:30px 0 0}
 .cat{--h:158;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:128px;padding:16px;border-radius:24px;overflow:hidden;
-  background:linear-gradient(150deg,color-mix(in srgb,hsl(var(--h) 45% 45%) 14%,var(--surface)),var(--surface) 70%);
+  background:linear-gradient(150deg,var(--surface),var(--surface) 70%);background:linear-gradient(150deg,color-mix(in srgb,hsl(var(--h) 45% 45%) 14%,var(--surface)),var(--surface) 70%);
   border:1px solid var(--line);box-shadow:var(--shadow-s);transition:transform .22s var(--spring),box-shadow .22s}
 .cat:active{transform:scale(.97)}
 @media (hover:hover){.cat:hover{box-shadow:var(--shadow-m);transform:translateY(-2px)}.cat:hover .stack .ic{margin-left:-6px}}
@@ -307,6 +307,35 @@ html{overflow-x:clip}
 .stack .ic svg{width:18px;height:18px}
 @media (min-width:720px){.cats{gap:16px}.cat{min-height:150px;padding:20px 22px;flex-direction:row;align-items:flex-end}.stack .ic{--s:48px}.stack .ic svg{width:21px;height:21px}.cat b{font-size:18px}}
 
+/* 태블릿: 손으로 누르는 큰 화면에서는 아이콘을 네 칸 두 줄로 크게 (작은 한 줄만 남고 아래가 비지 않게) */
+@media (hover:none) and (min-width:720px) and (min-height:640px){
+  .board-wrap{margin-top:34px}
+  .springboard{grid-template-columns:repeat(4,minmax(0,1fr));--ic:104px;gap:36px 8px;max-width:760px}
+  .app{font-size:16px;gap:14px}
+  .ic .star{width:26px;height:26px}
+  .cats{margin-top:44px}
+  .cat{min-height:172px;border-radius:28px;padding:24px 26px}
+  .cat b{font-size:21px}
+  .stack .ic{--s:56px}
+  .stack .ic svg{width:25px;height:25px}
+}
+@media (hover:none) and (min-width:720px) and (min-height:900px){
+  .board-wrap{margin-top:46px}
+  .springboard{--ic:120px;gap:48px 8px}
+  .app{font-size:17.5px;gap:16px}
+  .cats{margin-top:60px}
+  .cat{min-height:210px}
+}
+.cat b{white-space:nowrap}
+/* 왼쪽 메뉴가 있는 세로 태블릿: 카드가 좁으니 겹친 아이콘을 줄여 제목이 한 줄에 */
+@media (hover:none) and (min-width:1024px) and (max-width:1199.98px){.cat{padding:22px 20px}.cat b{font-size:19px}.stack .ic{--s:46px}.stack .ic svg{width:21px;height:21px}}
+/* 펼친 접는 폰 세로 */
+@media (hover:none) and (min-width:600px) and (max-width:719.98px) and (min-height:760px){
+  .springboard{--ic:92px;gap:34px 10px;max-width:600px}
+  .app{font-size:15px;gap:13px}
+  .cat{min-height:150px}
+}
+
 /* ── 전체 앱: 찾기 + 분류 ─────────────────── */
 .tools{position:sticky;top:calc(var(--bar-h) + env(safe-area-inset-top,0px));z-index:30;margin:14px -20px 0;padding:10px 20px;
   display:flex;flex-wrap:wrap;gap:10px;align-items:center;transition:background .2s,box-shadow .2s}
@@ -314,7 +343,7 @@ html{overflow-x:clip}
 @media (min-width:900px){.tools{margin:18px -32px 0;padding:10px 32px;flex-wrap:nowrap}}
 .field{position:relative;flex:1 1 100%;min-width:0;display:flex;align-items:center;height:48px;padding:0 9px 0 42px;border-radius:15px;
   background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-s);transition:border-color .2s,box-shadow .2s}
-.field:focus-within{border-color:color-mix(in srgb,var(--pine) 55%,var(--line));box-shadow:0 0 0 4px color-mix(in srgb,var(--pine) 14%,transparent)}
+.field:focus-within{border-color:var(--pine);border-color:color-mix(in srgb,var(--pine) 55%,var(--line));box-shadow:0 0 0 4px transparent;box-shadow:0 0 0 4px color-mix(in srgb,var(--pine) 14%,transparent)}
 .field > svg{position:absolute;left:14px;width:18px;height:18px;color:var(--ink-3)}
 .field input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;font-size:16px;color:var(--ink)}
 .field input::placeholder{color:var(--ink-3)}
@@ -332,6 +361,8 @@ html{overflow-x:clip}
 .pill[aria-pressed="true"] .n{color:var(--pine);opacity:.8}
 @media (min-width:900px){.pills{margin-left:auto}}
 .tools .pills{flex:1 1 auto;min-width:0}
+/* 좁은 휴대폰(아이폰 듀오 바깥 화면 등): 보기 단추가 다음 줄로 떨어지지 않게 */
+@media (max-width:419.98px){.tools{gap:10px 8px}.tools .pill{padding:0 9px;gap:4px}}
 @media (min-width:900px){.tools .pills{flex:0 1 auto}}
 
 /* ── 앱 카드 ─────────────────────────────── */
@@ -347,10 +378,10 @@ html{overflow-x:clip}
 .card{--h:158;--mx:50%;--my:0%;position:relative;isolation:isolate;display:flex;flex-direction:column;padding:16px;border-radius:var(--r-l);
   background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-m);transition:transform .25s var(--spring),box-shadow .25s,border-color .2s}
 .card[hidden]{display:none}
-.card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;
-  background:radial-gradient(380px circle at var(--mx) var(--my),color-mix(in srgb,hsl(var(--h) 55% 50%) 12%,transparent),transparent 60%);transition:opacity .3s}
+.card::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;
+  background:radial-gradient(380px circle at var(--mx) var(--my),transparent,transparent 60%);background:radial-gradient(380px circle at var(--mx) var(--my),color-mix(in srgb,hsl(var(--h) 55% 50%) 12%,transparent),transparent 60%);transition:opacity .3s}
 @media (hover:hover){
-  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-h);border-color:color-mix(in srgb,hsl(var(--h) 45% 45%) 28%,var(--line))}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-h);border-color:var(--line);border-color:color-mix(in srgb,hsl(var(--h) 45% 45%) 28%,var(--line))}
   .card:hover::before{opacity:1}
   .card:hover .badge{transform:scale(1.06) rotate(-3deg)}
 }
@@ -359,11 +390,11 @@ html{overflow-x:clip}
 .badge{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;position:relative;flex:none;
   background:linear-gradient(155deg,hsl(var(--h) 46% 46%),hsl(calc(var(--h) + 18) 52% 30%));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 18px -12px hsl(var(--h) 50% 25% / .9);transition:transform .3s var(--spring)}
-.badge::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 48%)}
+.badge::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 48%)}
 .badge svg{width:25px;height:25px;position:relative}
 .church-card .badge{background:linear-gradient(155deg,#2A6A4F,#123324)}
 .card h3{margin:0;font-size:16.5px;line-height:1.38;font-weight:750;letter-spacing:-.025em;word-break:keep-all}
-.card h3 a::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+.card h3 a::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;border-radius:inherit}
 .card h3 a:focus-visible{outline:none}
 .card:has(h3 a:focus-visible){outline:2px solid var(--pine);outline-offset:3px}
 .kicker{margin:2px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-3)}
@@ -376,8 +407,8 @@ html{overflow-x:clip}
 .desc{margin:14px 0 0;font-size:14px;line-height:1.7;color:var(--ink-2);word-break:keep-all;text-wrap:pretty}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
 .tags li{font-size:11.5px;font-weight:650;line-height:1.5;padding:4px 9px;border-radius:8px;white-space:nowrap;
-  color:color-mix(in srgb,hsl(var(--h) 50% 32%) 72%,var(--ink-2));background:color-mix(in srgb,hsl(var(--h) 50% 50%) 10%,transparent)}
-:root[data-theme="dark"] .tags li{color:color-mix(in srgb,hsl(var(--h) 60% 74%) 75%,var(--ink-2));background:color-mix(in srgb,hsl(var(--h) 50% 50%) 14%,transparent)}
+  color:hsl(var(--h) 50% 32%);color:color-mix(in srgb,hsl(var(--h) 50% 32%) 72%,var(--ink-2));background:rgba(128,128,128,0.1);background:color-mix(in srgb,hsl(var(--h) 50% 50%) 10%,transparent)}
+:root[data-theme="dark"] .tags li{color:hsl(var(--h) 60% 74%);color:color-mix(in srgb,hsl(var(--h) 60% 74%) 75%,var(--ink-2));background:rgba(128,128,128,0.14);background:color-mix(in srgb,hsl(var(--h) 50% 50%) 14%,transparent)}
 .note{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:9px 11px;border-radius:12px;background:var(--note);font-size:12px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
 .note svg{flex:none;width:13px;height:13px;margin-top:3px;opacity:.8}
 .open-hint{position:relative;display:flex;align-items:center;justify-content:flex-end;margin:auto 0 0;padding-top:14px;font-size:12.5px;font-weight:650;color:var(--ink-3)}
@@ -386,7 +417,7 @@ html{overflow-x:clip}
 .open-hint .go{display:inline-flex;align-items:center;gap:6px;color:var(--pine);transition:gap .25s var(--spring)}
 .open-hint .go svg{width:14px;height:14px}
 @media (hover:hover){.card:hover .open-hint .go{gap:10px}}
-.match{background:color-mix(in srgb,var(--coral) 24%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+.match{background:rgba(128,128,128,0.24);background:color-mix(in srgb,var(--coral) 24%,transparent);color:inherit;border-radius:4px;padding:0 1px}
 
 /* 빈 화면 */
 .empty{display:none;text-align:center;padding:40px 20px 34px;border-radius:var(--r-l);border:1px dashed var(--line);margin:0 0 26px}
@@ -425,7 +456,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
 .steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
 .steps[hidden]{display:none}
 .steps li{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
-.steps li::before{counter-increment:s;content:counter(s);flex:none;width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font-size:11.5px;font-weight:750;color:var(--pine);background:color-mix(in srgb,var(--pine) 12%,transparent)}
+.steps li::before{counter-increment:s;content:counter(s);flex:none;width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font-size:11.5px;font-weight:750;color:var(--pine);background:rgba(128,128,128,0.12);background:color-mix(in srgb,var(--pine) 12%,transparent)}
 .steps b{color:var(--ink);font-weight:700}
 .install-foot{display:flex;align-items:center;gap:10px;margin:14px 0 0;flex-wrap:wrap}
 .install-state{margin:0;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:7px}
@@ -452,7 +483,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
 .tabbar a[aria-current="page"]{color:var(--pine)}
 .tabbar a[aria-current="page"] svg{transform:translateY(-1px) scale(1.06)}
 .tabbar .pip{display:none}
-.tabbar .slide{position:absolute;top:6px;left:0;height:calc(100% - 12px);border-radius:20px;background:color-mix(in srgb,var(--pine) 12%,transparent);
+.tabbar .slide{position:absolute;top:6px;left:0;height:calc(100% - 12px);border-radius:20px;background:rgba(128,128,128,0.12);background:color-mix(in srgb,var(--pine) 12%,transparent);
   transition:transform .42s var(--spring),width .42s var(--spring);pointer-events:none}
 
 .tabbar .cnt,.toptabs .cnt{min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--gold);color:#fff;font-size:11.5px;font-weight:800;display:inline-grid;place-items:center}
@@ -460,7 +491,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
 .cnt[hidden]{display:none!important}
 
 /* ── 시트 ─────────────────────────────────── */
-.scrim{position:fixed;inset:0;z-index:80;background:rgba(5,12,8,.45);opacity:0;pointer-events:none;transition:opacity .3s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.scrim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;background:rgba(5,12,8,.45);opacity:0;pointer-events:none;transition:opacity .3s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;z-index:90;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));
   background:var(--surface);border-radius:28px 28px 0 0;box-shadow:0 -20px 50px -20px rgba(0,0,0,.4);
@@ -565,8 +596,8 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   body{padding-left:var(--side-w)}
   body::before{left:var(--side-w)}
   .bar{position:fixed;left:0;top:0;bottom:0;width:var(--side-w);padding:0;border-right:1px solid var(--line);
-    background:color-mix(in srgb,var(--surface-2) 70%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-  .bar.scrolled{background:color-mix(in srgb,var(--surface-2) 70%,transparent);box-shadow:none}
+    background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 70%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  .bar.scrolled{background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 70%,transparent);box-shadow:none}
   .bar .bar-in{flex-direction:column;align-items:stretch;gap:12px;height:100%;max-width:none;padding:22px 14px;overflow-y:auto}
   .bar .back{order:0;align-self:flex-start}
   .bar .brand{order:1;margin:0 0 6px 4px}
@@ -583,7 +614,7 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   .toptabs a[data-cat-link="word"]{margin-top:14px}
   .toptabs a[data-cat-link="word"]::before{content:"";position:absolute;left:12px;right:12px;top:-8px;height:1px;background:var(--line)}
   .toptabs .sub svg{width:17px;height:17px}
-  .toptabs .sub.on{color:var(--pine);background:color-mix(in srgb,var(--pine) 10%,transparent)}
+  .toptabs .sub.on{color:var(--pine);background:rgba(128,128,128,0.1);background:color-mix(in srgb,var(--pine) 10%,transparent)}
   .wrap{max-width:1140px;padding:0 44px}
   .tools{top:0;margin:18px -44px 0;padding:12px 44px}
   .vhead{padding-top:40px}
@@ -608,7 +639,7 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
   .cat{min-height:96px}
 }
 /* 홈 화면 앱에서 연 앱 */
-.appframe{position:fixed;inset:0;z-index:170;display:flex;flex-direction:column;background:var(--paper);transform:translateX(100%);transition:transform .38s var(--spring);padding-bottom:env(safe-area-inset-bottom,0px)}
+.appframe{position:fixed;top:0;right:0;bottom:0;left:0;z-index:170;display:flex;flex-direction:column;background:var(--paper);transform:translateX(100%);transition:transform .38s var(--spring);padding-bottom:env(safe-area-inset-bottom,0px)}
 .appframe.on{transform:none}
 .af-bar{flex:none;display:flex;align-items:center;gap:8px;height:calc(46px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 12px 0 6px;background:var(--glass);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .af-back{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 10px 0 4px;border:0;border-radius:10px;background:none;color:var(--pine);font-size:15px;font-weight:700}
@@ -630,10 +661,10 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
 </style>
 <style>
 /* 앱으로 열 때 잠깐 뜨는 시작 화면. 휴대폰이 먼저 그리는 첫 화면(manifest 배경색, splash/ 그림)과 색·아이콘 자리가 같아야 이어져 보입니다 */
-#launch{display:none;position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#194733;box-shadow:0 0 0 160px #194733;color:#fffcf2;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;text-align:center;-webkit-user-select:none;user-select:none}
+#launch{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;overflow:hidden;background:#194733;box-shadow:0 0 0 160px #194733;color:#fffcf2;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;text-align:center;-webkit-user-select:none;user-select:none}
 #launch.on{display:block}
 #launch.off{opacity:0;pointer-events:none;transition:opacity .32s ease}
-#launch>div{position:absolute;inset:0;transform:translateY(var(--y,0px))}
+#launch>div{position:absolute;top:0;right:0;bottom:0;left:0;transform:translateY(var(--y,0px))}
 #launch img{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px}
 #launch p{position:absolute;left:0;right:0;top:calc(50% + 78px);margin:0;font-size:22px;font-weight:700;line-height:1.35;letter-spacing:-.02em;animation:launchName .5s .08s both}
 #launch small{display:block;margin-bottom:2px;font-size:13px;font-weight:500;letter-spacing:0;color:#b9cfc2}
