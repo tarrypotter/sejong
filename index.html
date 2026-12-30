@@ -13,7 +13,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>세종월드교회 앱 모음</title>
-<meta name="description" content="세종월드교회 홈페이지와 교회에서 쓰는 앱 여덟 개를 한곳에 모았습니다. 설교·큐티 노트, 카페 주문, 실 예약, 말씀 암송, 3층 3D 공간 체험.">
+<meta name="description" content="세종월드교회 홈페이지와 교회에서 쓰는 앱 아홉 개를 한곳에 모았습니다. 설교·큐티 노트, 카페 주문, 실 예약, 말씀 암송, 3층 3D 공간 체험.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4F1E9" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -245,7 +245,7 @@ html{overflow-x:clip}
 .springboard{--ic:64px;position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 4px;max-width:760px;margin:0 auto}
 @container (max-width:339px){.springboard{--ic:54px;gap:20px 2px}}
 @container (min-width:500px){.springboard{--ic:76px;gap:30px 10px;max-width:520px}}
-@container (min-width:680px){.springboard{grid-template-columns:repeat(8,minmax(0,1fr));--ic:66px;gap:26px 6px;max-width:none}}
+@container (min-width:680px){.springboard{grid-template-columns:repeat(9,minmax(0,1fr));--ic:64px;gap:26px 6px;max-width:none}}
 @container (min-width:900px){.springboard{--ic:78px;gap:30px 10px}}
 .app{
   position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:4px 0;border-radius:16px;
@@ -312,10 +312,10 @@ html{overflow-x:clip}
 .stack .ic svg{width:18px;height:18px}
 @media (min-width:720px){.cats{gap:16px}.cat{min-height:150px;padding:20px 22px;flex-direction:row;align-items:flex-end}.stack .ic{--s:48px}.stack .ic svg{width:21px;height:21px}.cat b{font-size:18px}}
 
-/* 태블릿: 손으로 누르는 큰 화면에서는 아이콘을 네 칸 두 줄로 크게 (작은 한 줄만 남고 아래가 비지 않게) */
+/* 태블릿: 손으로 누르는 큰 화면에서는 아이콘을 다섯 칸 두 줄로 크게 (작은 한 줄만 남고 아래가 비지 않게) */
 @media (hover:none) and (min-width:720px) and (min-height:640px){
   .board-wrap{margin-top:34px}
-  .springboard{grid-template-columns:repeat(4,minmax(0,1fr));--ic:104px;gap:36px 8px;max-width:760px}
+  .springboard{grid-template-columns:repeat(5,minmax(0,1fr));--ic:96px;gap:36px 8px;max-width:760px}
   .app{font-size:16px;gap:14px}
   .ic .star{width:26px;height:26px}
   .cats{margin-top:44px}
@@ -326,7 +326,7 @@ html{overflow-x:clip}
 }
 @media (hover:none) and (min-width:720px) and (min-height:900px){
   .board-wrap{margin-top:46px}
-  .springboard{--ic:120px;gap:48px 8px}
+  .springboard{--ic:108px;gap:48px 8px}
   .app{font-size:17.5px;gap:16px}
   .cats{margin-top:60px}
   .cat{min-height:210px}
@@ -554,7 +554,7 @@ button.set-row:active,a.set-row:active{background:var(--seg)}
 @keyframes pop{from{opacity:0;transform:scale(.6) translateY(6px)}to{opacity:1;transform:none}}
 .springboard.first .app{animation:pop .5s var(--spring) backwards}
 .springboard.first .app:nth-child(2){animation-delay:.03s}.springboard.first .app:nth-child(3){animation-delay:.06s}.springboard.first .app:nth-child(4){animation-delay:.09s}
-.springboard.first .app:nth-child(5){animation-delay:.12s}.springboard.first .app:nth-child(6){animation-delay:.15s}.springboard.first .app:nth-child(7){animation-delay:.18s}.springboard.first .app:nth-child(8){animation-delay:.21s}
+.springboard.first .app:nth-child(5){animation-delay:.12s}.springboard.first .app:nth-child(6){animation-delay:.15s}.springboard.first .app:nth-child(7){animation-delay:.18s}.springboard.first .app:nth-child(8){animation-delay:.21s}.springboard.first .app:nth-child(9){animation-delay:.24s}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
 /* 탭을 옮길 때 방향 따라 미끄러지기 */
 html.vt-fwd::view-transition-old(root){animation:.32s var(--spring) both vtOutL}
@@ -820,8 +820,8 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
       </label>
       <div class="pills" id="pills" role="group" aria-label="앱 분류 고르기">
         <span class="ind" aria-hidden="true"></span>
-        <button class="pill" type="button" data-cat="all" aria-pressed="true">전체 <span class="n">8</span></button>
-        <button class="pill" type="button" data-cat="word" aria-pressed="false">말씀·큐티 <span class="n">4</span></button>
+        <button class="pill" type="button" data-cat="all" aria-pressed="true">전체 <span class="n">9</span></button>
+        <button class="pill" type="button" data-cat="word" aria-pressed="false">말씀·큐티 <span class="n">5</span></button>
         <button class="pill" type="button" data-cat="life" aria-pressed="false">교회 생활 <span class="n">4</span></button>
       </div>
       <div class="viewseg" id="viewSeg" role="group" aria-label="보기 방식">
@@ -854,6 +854,18 @@ html.vt-back::view-transition-new(root){animation:.32s var(--spring) both vtInL}
           <p class="desc">부서에서 받은 입장 코드로 들어가 예배한 날의 큐티를 사진이나 PDF로 냅니다. 주간·월별·기수별 통계가 바로 채워져요.</p>
           <ul class="tags"><li>입장 코드</li><li>사진·PDF</li><li>주간·월별 통계</li></ul>
           <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><span>부서를 만들고 명단과 마감을 정하는 관리자 화면은 앱 안에서 '관리자용'을 누르면 열립니다.</span></p>
+          <div class="open-hint"><span class="go">열기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
+        </article>
+
+        <article class="card" style="--h:104" data-id="qtcheck" data-short="QT Check List">
+          <div class="card-head">
+            <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M4.6 3.6h4v14.8l-2-1.7-2 1.7z" opacity=".82"/><path d="M10 3.6h4v10.2l-2-1.7-2 1.7z" opacity=".6"/><path d="M15.4 3.6h4v16.8l-2-1.7-2 1.7z"/></svg></span>
+            <div><h3><a href="https://tarrypotter.github.io/QT/checklist/" target="_blank" rel="noopener">QT Check List</a></h3><p class="kicker">관리자용 큐티 체크리스트</p></div>
+            <button class="more" type="button" aria-label="QT Check List 더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+          </div>
+          <p class="desc">관리자가 구성원 이름을 적고 큐티를 낸 사람을 체크합니다. 마감한 표와 주간·월간 통계를 이미지나 PDF로 공유할 수 있어요.</p>
+          <ul class="tags"><li>관리자용</li><li>출석부처럼 체크</li><li>이미지·PDF 공유</li></ul>
+          <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><span>적은 이름과 체크는 쓰는 기기에만 저장됩니다. 설정에서 백업 파일로 옮길 수 있어요.</span></p>
           <div class="open-hint"><span class="go">열기 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.6 5.5h3.9v3.9"/></svg></span></div>
         </article>
 
